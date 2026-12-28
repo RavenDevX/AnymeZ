@@ -61,6 +61,10 @@ Beyond upstream AnymeX tracking and reader features, this fork targets Windows x
 - [Development Guide](./DEVELOPMENT.md) for building from source and running the Windows GitHub Actions workflow
 - [Terms of Service and Privacy Statement](./TOS.md)
 
+## Visitors
+
+<img src="https://count.getloli.com/@AnymeZ?name=anymez&theme=rule34&padding=8&offset=0&align=top&scale=1&pixelated=1&darkmode=auto" alt="AnymeZ visitor counter">
+
 ## Upstream Credits & Community
 
 AnymeZ builds directly on [AnymeX](https://github.com/RyanYuuki/AnymeX) by Ryan Yuuki and its contributors. You can support the upstream project and join its community channels below:
