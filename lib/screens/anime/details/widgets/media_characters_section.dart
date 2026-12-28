@@ -1,8 +1,6 @@
 import 'package:anymex/l10n/l10n_extension.dart';
-import 'package:anymex/l10n/ui_labels.dart';
 import 'package:anymex/models/Media/character.dart';
 import 'package:anymex/models/Media/media.dart';
-import 'package:anymex/models/Media/staff.dart';
 import 'package:anymex/screens/anime/widgets/character_staff_sheet.dart';
 import 'package:anymex/utils/extension_utils.dart';
 import 'package:anymex/utils/theme_extensions.dart';
@@ -10,22 +8,18 @@ import 'package:anymex/utils/ui_extensions/sizing.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_image.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:flutter/material.dart';
+import 'package:anymex/l10n/ui_labels.dart';
 
-Widget buildPeopleSection({
-  required BuildContext context,
-  required String title,
-  required int itemCount,
-  required IndexedWidgetBuilder itemBuilder,
-}) {
-  if (itemCount == 0) return const SizedBox.shrink();
+Widget buildCharactersSection(BuildContext context, Media media) {
+  final characters = media.characters ?? [];
+  if (characters.isEmpty) return const SizedBox.shrink();
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: AnymeXText(
-          title,
+        child: AnymeXText(media.mediaType.isManga ? context.l10n.characters : context.l10n.charactersAndVoiceActors,
           size: 16,
           variant: TextVariant.bold,
           color: context.colors.primary,
@@ -46,10 +40,12 @@ Widget buildPeopleSection({
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: itemCount,
+            itemCount: characters.length,
             cacheExtent: 1000,
             physics: const BouncingScrollPhysics(),
-            itemBuilder: itemBuilder,
+            itemBuilder: (context, index) {
+              return buildCharacterCard(context, characters[index]);
+            },
           ),
         ),
       ),
@@ -57,21 +53,16 @@ Widget buildPeopleSection({
   ).bottomSpacing(16);
 }
 
-Widget buildPeopleCard({
-  required BuildContext context,
-  required String name,
-  required String subtitle,
-  required String imageUrl,
-  required VoidCallback onTap,
-  int? favourites,
-  String? secondaryName,
-  String? secondaryImageUrl,
-  IconData secondaryIcon = Icons.mic_rounded,
-}) {
+Widget buildCharacterCard(BuildContext context, Character character) {
   final colors = context.colors;
+  final vaList = character.voiceActors;
+  final va = vaList.isNotEmpty ? vaList.first : null;
+  final charImage = character.image ?? '';
 
   return GestureDetector(
-    onTap: onTap,
+    onTap: () {
+      showCharacterStaffSheet(context, item: character, isCharacter: true);
+    },
     child: Container(
       width: 260,
       margin: const EdgeInsets.only(right: 12),
@@ -88,14 +79,14 @@ Widget buildPeopleCard({
           Stack(
             children: [
               AnymeXImage(
-                imageUrl: imageUrl,
+                imageUrl: charImage,
                 width: 55,
                 height: 80,
                 radius: 10,
                 fadeInDuration: Duration.zero,
                 fadeOutDuration: Duration.zero,
               ),
-              if (favourites != null && favourites > 0)
+              if (character.favourites != null && character.favourites! > 0)
                 Positioned(
                   bottom: 2,
                   right: 2,
@@ -103,7 +94,7 @@ Widget buildPeopleCard({
                     padding:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
+                      color: Colors.black.withOpacity(0.65),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
@@ -112,11 +103,10 @@ Widget buildPeopleCard({
                         Icon(
                           Icons.favorite_rounded,
                           size: 8,
-                          color: colors.primary,
+                          color: context.colors.primary,
                         ),
                         const SizedBox(width: 2),
-                        AnymeXText(
-                          favourites.toString(),
+                        AnymeXText(character.favourites.toString(),
                           size: 8,
                           color: Colors.white,
                           variant: TextVariant.bold,
@@ -133,32 +123,25 @@ Widget buildPeopleCard({
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnymeXText(
-                  name,
+                AnymeXText(character.name ?? context.l10n.unknown,
                   size: 13,
                   variant: TextVariant.bold,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  AnymeXText(
-                    subtitle,
-                    size: 11,
-                    color: colors.onSurface.opaque(0.6, iReallyMeanIt: true),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-                if (secondaryName != null && secondaryName.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                AnymeXText(uiLabel(context.l10n, character.role ?? 'Main'),
+                  size: 11,
+                  color: colors.onSurface.opaque(0.6, iReallyMeanIt: true),
+                ),
+                if (va != null) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(secondaryIcon, size: 12, color: colors.primary),
+                      Icon(Icons.mic_rounded, size: 12, color: colors.primary),
                       const SizedBox(width: 4),
                       Expanded(
-                        child: AnymeXText(
-                          secondaryName,
+                        child: AnymeXText(va.name ?? context.l10n.unknownVa,
                           size: 11,
                           variant: TextVariant.semiBold,
                           color: colors.primary,
@@ -172,10 +155,10 @@ Widget buildPeopleCard({
               ],
             ),
           ),
-          if (secondaryImageUrl != null && secondaryImageUrl.isNotEmpty) ...[
+          if (va != null && (va.image ?? '').isNotEmpty) ...[
             const SizedBox(width: 8),
             AnymeXImage(
-              imageUrl: secondaryImageUrl,
+              imageUrl: va.image!,
               width: 50,
               height: 70,
               radius: 10,
@@ -186,65 +169,5 @@ Widget buildPeopleCard({
         ],
       ),
     ),
-  );
-}
-
-Widget buildCharactersSection(BuildContext context, Media media) {
-  final characters = media.characters ?? [];
-  return buildPeopleSection(
-    context: context,
-    title: media.mediaType.isManga
-        ? context.l10n.characters
-        : context.l10n.charactersAndVoiceActors,
-    itemCount: characters.length,
-    itemBuilder: (context, index) => buildCharacterCard(context, characters[index]),
-  );
-}
-
-Widget buildCharacterCard(BuildContext context, Character character) {
-  final va = character.voiceActors.isNotEmpty ? character.voiceActors.first : null;
-  return buildPeopleCard(
-    context: context,
-    name: character.name ?? context.l10n.unknown,
-    subtitle: uiLabel(context.l10n, character.role ?? 'Main'),
-    imageUrl: character.image ?? '',
-    favourites: character.favourites,
-    secondaryName: va != null ? (va.name ?? context.l10n.unknownVa) : null,
-    secondaryImageUrl: va?.image,
-    secondaryIcon: Icons.mic_rounded,
-    onTap: () {
-      showCharacterStaffSheet(context, item: character, isCharacter: true);
-    },
-  );
-}
-
-Widget buildStaffSection(BuildContext context, Media media) {
-  final staffList = media.staff ?? [];
-  return buildPeopleSection(
-    context: context,
-    title: context.l10n.staff,
-    itemCount: staffList.length,
-    itemBuilder: (context, index) => buildStaffCard(context, staffList[index]),
-  );
-}
-
-Widget buildStaffCard(BuildContext context, Staff staff) {
-  final occupation = (staff.primaryOccupations != null &&
-          staff.primaryOccupations!.isNotEmpty)
-      ? staff.primaryOccupations!.first
-      : null;
-  return buildPeopleCard(
-    context: context,
-    name: staff.name ?? context.l10n.unknown,
-    subtitle: staff.role ?? '',
-    imageUrl: staff.image ?? '',
-    favourites: staff.favourites,
-    secondaryName: occupation != null && occupation != staff.role
-        ? occupation
-        : null,
-    secondaryIcon: Icons.work_rounded,
-    onTap: () {
-      showCharacterStaffSheet(context, item: staff, isCharacter: false);
-    },
   );
 }

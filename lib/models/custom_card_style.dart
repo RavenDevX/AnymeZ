@@ -4,11 +4,6 @@ class CardCustomization {
   final bool isLandscape;
   final double bottomHeight;
   final int titleLines;
-  final String ratingPosition;
-  final String progressFormat;
-  final bool showProgress;
-  final bool showFormat;
-  final bool showStatus;
 
   const CardCustomization({
     this.scale = 1.0,
@@ -16,11 +11,6 @@ class CardCustomization {
     this.isLandscape = false,
     this.bottomHeight = 66.0,
     this.titleLines = 1,
-    this.ratingPosition = 'top_right',
-    this.progressFormat = 'current_total',
-    this.showProgress = true,
-    this.showFormat = true,
-    this.showStatus = true,
   });
 
   CardCustomization copyWith({
@@ -29,11 +19,6 @@ class CardCustomization {
     bool? isLandscape,
     double? bottomHeight,
     int? titleLines,
-    String? ratingPosition,
-    String? progressFormat,
-    bool? showProgress,
-    bool? showFormat,
-    bool? showStatus,
   }) {
     return CardCustomization(
       scale: scale ?? this.scale,
@@ -41,11 +26,6 @@ class CardCustomization {
       isLandscape: isLandscape ?? this.isLandscape,
       bottomHeight: bottomHeight ?? this.bottomHeight,
       titleLines: titleLines ?? this.titleLines,
-      ratingPosition: ratingPosition ?? this.ratingPosition,
-      progressFormat: progressFormat ?? this.progressFormat,
-      showProgress: showProgress ?? this.showProgress,
-      showFormat: showFormat ?? this.showFormat,
-      showStatus: showStatus ?? this.showStatus,
     );
   }
 
@@ -64,9 +44,11 @@ class CardCustomization {
       final baseWidth = isDesktop ? 230.0 : 185.0;
       return baseWidth * scale;
     }
-    final baseWidth = styleIndex == 6
-        ? (isDesktop ? 175.0 : 140.0)
-        : (isDesktop ? 168.0 : 132.0);
+    final baseWidth = switch (styleIndex) {
+      0 => (isDesktop ? 175.0 : 140.0),
+      2 => (isDesktop ? 165.0 : 125.0),
+      _ => (isDesktop ? 155.0 : 120.0),
+    };
     return baseWidth * scale;
   }
 
@@ -75,25 +57,25 @@ class CardCustomization {
     if (isLandscape) {
       return w / (16.0 / 9.0);
     }
-    if (styleIndex == 6 && aspectRatio == '2:3') {
-      final basePosterH = isDesktop ? 215.0 : 162.0;
-      return basePosterH * scale;
+    if (styleIndex == 0) {
+      if (aspectRatio == '2:3') {
+        final basePosterH = isDesktop ? 215.0 : 162.0;
+        return basePosterH * scale;
+      }
+      return w / ratioValue;
     }
     return w / ratioValue;
   }
 
   double getBottomHeight(int styleIndex, bool isDesktop) {
     final lineHeight = isDesktop ? 20.0 : 18.0;
-    final w = cardWidth(isDesktop, styleIndex);
     return switch (styleIndex) {
-      0 => 12.0 + (titleLines * lineHeight) + 20.0,
-      1 => 0.0,
-      2 => 12.0 + (titleLines * lineHeight) + 32.0,
-      3 => 42.0 + (titleLines * lineHeight),
-      4 => 12.0 + (titleLines * lineHeight) + 32.0,
-      5 => (w * 0.40).clamp(60.0, 92.0) + ((titleLines - 1) * lineHeight),
-      6 => (isDesktop ? 48.0 : 46.0) + (titleLines * lineHeight),
-      _ => 12.0 + (titleLines * lineHeight) + 20.0,
+      0 => (isDesktop ? 48.0 : 46.0) + (titleLines * lineHeight),
+      1 => (isDesktop ? 12.0 : 10.0) + (titleLines * lineHeight),
+      2 => 8.0 + (titleLines * (isDesktop ? 22.0 : 20.0)) + 8.0 + 26.0 + 6.0,
+      3 => 38.0,
+      4 => 0.0,
+      _ => (isDesktop ? 48.0 : 46.0) + (titleLines * lineHeight),
     };
   }
 
@@ -104,7 +86,8 @@ class CardCustomization {
   double getCardHeight(int styleIndex, bool isDesktop) {
     final posterH = posterHeight(styleIndex, isDesktop);
     final extra = getExtraHeight(styleIndex, isDesktop);
-    return posterH + extra;
+    final shadowMargin = styleIndex == 2 ? 8.0 : 0.0;
+    return posterH + extra + shadowMargin;
   }
 
   double getCardAspectRatio(int styleIndex, bool isDesktop) {
@@ -123,11 +106,6 @@ class CardCustomization {
         'isLandscape': isLandscape,
         'bottomHeight': bottomHeight,
         'titleLines': titleLines,
-        'ratingPosition': ratingPosition,
-        'progressFormat': progressFormat,
-        'showProgress': showProgress,
-        'showFormat': showFormat,
-        'showStatus': showStatus,
       };
 
   factory CardCustomization.fromJson(Map<String, dynamic> json) {
@@ -140,12 +118,6 @@ class CardCustomization {
         (json['containerHeight'] as num?)?.toDouble() ??
         66.0;
     final lines = (json['titleLines'] as num?)?.toInt() ?? 1;
-    final ratingPos = json['ratingPosition'] as String? ?? 'top_right';
-    final progressFormat =
-        json['progressFormat'] as String? ?? 'current_total';
-    final showProgress = json['showProgress'] as bool? ?? true;
-    final showFormat = json['showFormat'] as bool? ?? true;
-    final showStatus = json['showStatus'] as bool? ?? true;
 
     return CardCustomization(
       scale: scaleVal.clamp(0.70, 1.40),
@@ -153,11 +125,6 @@ class CardCustomization {
       isLandscape: isLandscape,
       bottomHeight: bottomH.clamp(45.0, 95.0),
       titleLines: lines.clamp(1, 3),
-      ratingPosition: ratingPos,
-      progressFormat: progressFormat,
-      showProgress: showProgress,
-      showFormat: showFormat,
-      showStatus: showStatus,
     );
   }
 

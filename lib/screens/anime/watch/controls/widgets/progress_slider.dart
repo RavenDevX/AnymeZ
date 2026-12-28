@@ -106,18 +106,7 @@ class _ProgressSliderState extends State<ProgressSlider> {
       final isDefaultStyle = effectiveStyle == SliderStyle.defaultM3;
       final isWavyStyle = effectiveStyle == SliderStyle.wavy;
       final containerHeight = isWavyStyle ? 44.0 : 27.0;
-      final markerSize = isDefaultStyle ? 10.0 : 4.0;
-      final skipSegments = controller.skipSegments.toList();
-      final totalSeconds = totalDuration.inMilliseconds / 1000.0;
-      final sliderSegments = isDefaultStyle && totalSeconds > 0
-          ? _buildSliderSegments(
-              skipTimes: skipTimes,
-              skipSegments: skipSegments,
-              totalSeconds: totalSeconds,
-              segmentColor: widget.segmentColor,
-              recapSegmentColor: widget.recapSegmentColor,
-            )
-          : const <AnymeXSliderSegment>[];
+      final markerSize = isDefaultStyle ? 15.0 : 4.0;
 
       bool isFollowMode() {
         try {
@@ -130,10 +119,8 @@ class _ProgressSliderState extends State<ProgressSlider> {
         }
       }
 
-      final isBlocked = duration <= 0 || controller.isLoadingVideo.value;
-
       return IgnorePointer(
-        ignoring: isFollowMode() || isBlocked,
+        ignoring: isFollowMode(),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final scrubPos = controller.scrubbingPosition.value;
@@ -185,79 +172,54 @@ class _ProgressSliderState extends State<ProgressSlider> {
                         size: M3ESliderSize.xs,
                         wavelength: 40,
                         trackThickness: 8,
-                        thumbLength: isBlocked ? 0 : 30,
+                        thumbLength: 30,
                         amplitude: 1,
-                        enabled: !isBlocked,
+                        enabled: true,
                         semanticLabel: context.l10n.playback,
                         focusNode: _focusNode,
-                        onChanged: isBlocked
-                            ? null
-                            : (double value) {
-                                controller.onScrubbingUpdate(
-                                    Duration(milliseconds: value.toInt()));
-                              },
-                        onChangeEnd: isBlocked
-                            ? null
-                            : (double value) {
-                                controller.onScrubbingEnd();
-                              },
+                        onChanged: (double value) {
+                          controller.onScrubbingUpdate(
+                              Duration(milliseconds: value.toInt()));
+                        },
+                        onChangeEnd: (double value) {
+                          controller.onScrubbingEnd();
+                        },
                       ),
                     )
                   else if (isDefaultStyle)
                     AnymeXSliderM3(
                       theme: AnymeXSliderM3Theme(
-                        height: 24,
-                        trackHeight: 10,
-                        outerRadius: 5,
-                        innerRadius: 2,
-                        thumbGap: isBlocked ? 0 : 8,
-                        edgeInset: 0,
-                        thumbWidth: isBlocked ? 0 : 4,
-                        thumbHeight: isBlocked ? 0 : 24,
-                        thumbCornerRadius: 2,
-                        segmentGap: 4,
+                        trackHeight: 15,
+                        thumbHeight: 20,
                         activeColor: widget.activeTrackColor,
                         inactiveColor: widget.inactiveTrackColor,
                         secondaryActiveColor: widget.secondaryActiveTrackColor,
                       ),
-                      segments: sliderSegments,
                       label: isScrubbing
                           ? null
                           : PlayerUtils.formatDuration(
                               Duration(milliseconds: position)),
-                      showValueIndicator: !isScrubbing && !isBlocked,
+                      showValueIndicator: !isScrubbing,
                       divisions: null,
                       focusNode: _focusNode,
                       min: 0,
                       value: clampedPosition,
                       max: maxValue,
                       secondaryTrackValue: clampedBuffer,
-                      onChangeStart: isBlocked
-                          ? null
-                          : (v) {
-                              controller.onScrubbingUpdate(
-                                  Duration(milliseconds: v.toInt()));
-                            },
-                      onChanged: isBlocked
-                          ? null
-                          : (v) => controller.onScrubbingUpdate(
-                              Duration(milliseconds: v.toInt())),
-                      onChangeEnd: isBlocked
-                          ? null
-                          : (v) {
-                              controller.onScrubbingEnd();
-                            },
+                      onChangeStart: (v) {
+                        controller.onScrubbingUpdate(
+                            Duration(milliseconds: v.toInt()));
+                      },
+                      onChanged: (v) => controller
+                          .onScrubbingUpdate(Duration(milliseconds: v.toInt())),
+                      onChangeEnd: (v) {
+                        controller.onScrubbingEnd();
+                      },
                     )
                   else
                     SliderTheme(
                       data: _getSliderTheme(colorScheme, effectiveStyle,
-                              isScrubbing: isScrubbing)
-                          .copyWith(
-                        thumbShape:
-                            isBlocked ? SliderComponentShape.noThumb : null,
-                        overlayShape:
-                            isBlocked ? SliderComponentShape.noOverlay : null,
-                      ),
+                          isScrubbing: isScrubbing),
                       child: Slider(
                         focusNode: _focusNode,
                         min: 0,
@@ -268,21 +230,15 @@ class _ProgressSliderState extends State<ProgressSlider> {
                             ? null
                             : PlayerUtils.formatDuration(
                                 Duration(milliseconds: position)),
-                        onChangeStart: isBlocked
-                            ? null
-                            : (v) {
-                                controller.onScrubbingUpdate(
-                                    Duration(milliseconds: v.toInt()));
-                              },
-                        onChanged: isBlocked
-                            ? null
-                            : (v) => controller.onScrubbingUpdate(
-                                Duration(milliseconds: v.toInt())),
-                        onChangeEnd: isBlocked
-                            ? null
-                            : (v) {
-                                controller.onScrubbingEnd();
-                              },
+                        onChangeStart: (v) {
+                          controller.onScrubbingUpdate(
+                              Duration(milliseconds: v.toInt()));
+                        },
+                        onChanged: (v) => controller.onScrubbingUpdate(
+                            Duration(milliseconds: v.toInt())),
+                        onChangeEnd: (v) {
+                          controller.onScrubbingEnd();
+                        },
                       ),
                     ),
                   if (totalDuration.inMilliseconds > 0)
@@ -291,7 +247,7 @@ class _ProgressSliderState extends State<ProgressSlider> {
                         child: CustomPaint(
                           painter: SkipTimelinePainter(
                             skipTimes: skipTimes,
-                            skipSegments: skipSegments,
+                            skipSegments: controller.skipSegments.toList(),
                             chapters: controller.chapters.toList(),
                             totalDuration: totalDuration,
                             currentPosition: Duration(
@@ -300,7 +256,6 @@ class _ProgressSliderState extends State<ProgressSlider> {
                             markerHeight: markerSize,
                             horizontalPadding: isWavyStyle ? 4.0 : 0.0,
                             hideUnderThumb: effectiveStyle != SliderStyle.ios,
-                            drawSkipSegments: !isDefaultStyle,
                             segmentColor: widget.segmentColor,
                             recapSegmentColor: widget.recapSegmentColor,
                           ),
@@ -327,54 +282,6 @@ class _ProgressSliderState extends State<ProgressSlider> {
         ),
       );
     });
-  }
-
-  List<AnymeXSliderSegment> _buildSliderSegments({
-    required aniskip.EpisodeSkipTimes? skipTimes,
-    required List<PlaybackSkipSegment> skipSegments,
-    required double totalSeconds,
-    Color? segmentColor,
-    Color? recapSegmentColor,
-  }) {
-    final result = <AnymeXSliderSegment>[];
-    final opEdColor = segmentColor ?? const Color(0xFFEBC125);
-    final recapColor = recapSegmentColor ?? const Color(0xFF4CAF50);
-
-    if (skipTimes != null) {
-      if (skipTimes.recap != null) {
-        result.add(AnymeXSliderSegment(
-          start: skipTimes.recap!.start / totalSeconds,
-          end: skipTimes.recap!.end / totalSeconds,
-          color: recapColor,
-        ));
-      }
-      if (skipTimes.op != null) {
-        result.add(AnymeXSliderSegment(
-          start: skipTimes.op!.start / totalSeconds,
-          end: skipTimes.op!.end / totalSeconds,
-          color: opEdColor,
-        ));
-      }
-      if (skipTimes.ed != null) {
-        result.add(AnymeXSliderSegment(
-          start: skipTimes.ed!.start / totalSeconds,
-          end: skipTimes.ed!.end / totalSeconds,
-          color: opEdColor,
-        ));
-      }
-    } else if (skipSegments.isNotEmpty) {
-      for (final seg in skipSegments) {
-        result.add(AnymeXSliderSegment(
-          start: seg.startSeconds / totalSeconds,
-          end: seg.endSeconds / totalSeconds,
-          color: seg.kind == PlaybackSegmentKind.recap
-              ? recapColor
-              : opEdColor,
-        ));
-      }
-    }
-
-    return result;
   }
 
   SliderThemeData _getSliderTheme(
@@ -437,7 +344,6 @@ class SkipTimelinePainter extends CustomPainter {
   final Duration totalDuration;
   final Duration currentPosition;
   final bool hideUnderThumb;
-  final bool drawSkipSegments;
   final Color? segmentColor;
   final Color? recapSegmentColor;
   final double markerHeight;
@@ -452,7 +358,6 @@ class SkipTimelinePainter extends CustomPainter {
     required this.totalDuration,
     required this.currentPosition,
     required this.hideUnderThumb,
-    this.drawSkipSegments = true,
     this.markerHeight = 4.0,
     this.horizontalPadding = 0.0,
     this.segmentColor,
@@ -516,34 +421,32 @@ class SkipTimelinePainter extends CustomPainter {
       drawSegment(cutoutEnd, endX, color);
     }
 
-    if (drawSkipSegments) {
-      if (skipTimes != null) {
-        if (skipTimes!.recap != null) {
-          drawInterval(
-            skipTimes!.recap!.start.toDouble(),
-            skipTimes!.recap!.end.toDouble(),
-            colorOverride: recapSegmentColor ?? _defaultRecapColor,
-          );
-        }
-        if (skipTimes!.op != null) {
-          drawInterval(
-            skipTimes!.op!.start.toDouble(),
-            skipTimes!.op!.end.toDouble(),
-          );
-        }
-        if (skipTimes!.ed != null) {
-          drawInterval(
-            skipTimes!.ed!.start.toDouble(),
-            skipTimes!.ed!.end.toDouble(),
-          );
-        }
-      } else if (skipSegments.isNotEmpty) {
-        for (final seg in skipSegments) {
-          final color = seg.kind == PlaybackSegmentKind.recap
-              ? (recapSegmentColor ?? _defaultRecapColor)
-              : (segmentColor ?? _defaultSegmentColor);
-          drawInterval(seg.startSeconds, seg.endSeconds, colorOverride: color);
-        }
+    if (skipTimes != null) {
+      if (skipTimes!.recap != null) {
+        drawInterval(
+          skipTimes!.recap!.start.toDouble(),
+          skipTimes!.recap!.end.toDouble(),
+          colorOverride: recapSegmentColor ?? _defaultRecapColor,
+        );
+      }
+      if (skipTimes!.op != null) {
+        drawInterval(
+          skipTimes!.op!.start.toDouble(),
+          skipTimes!.op!.end.toDouble(),
+        );
+      }
+      if (skipTimes!.ed != null) {
+        drawInterval(
+          skipTimes!.ed!.start.toDouble(),
+          skipTimes!.ed!.end.toDouble(),
+        );
+      }
+    } else if (skipSegments.isNotEmpty) {
+      for (final seg in skipSegments) {
+        final color = seg.kind == PlaybackSegmentKind.recap
+            ? (recapSegmentColor ?? _defaultRecapColor)
+            : (segmentColor ?? _defaultSegmentColor);
+        drawInterval(seg.startSeconds, seg.endSeconds, colorOverride: color);
       }
     }
 
@@ -576,7 +479,6 @@ class SkipTimelinePainter extends CustomPainter {
         oldDelegate.totalDuration != totalDuration ||
         oldDelegate.currentPosition != currentPosition ||
         oldDelegate.hideUnderThumb != hideUnderThumb ||
-        oldDelegate.drawSkipSegments != drawSkipSegments ||
         oldDelegate.markerHeight != markerHeight ||
         oldDelegate.horizontalPadding != horizontalPadding ||
         oldDelegate.segmentColor != segmentColor ||
@@ -890,18 +792,11 @@ class ProgressSliderPreview extends StatelessWidget {
 
     if (isDefault) {
       return SizedBox(
-        height: 24,
+        height: 26,
         child: AnymeXSliderM3(
           theme: const AnymeXSliderM3Theme(
-            height: 24,
-            trackHeight: 10,
-            outerRadius: 5,
-            innerRadius: 2,
-            thumbGap: 8,
-            edgeInset: 0,
-            thumbWidth: 4,
-            thumbHeight: 24,
-            thumbCornerRadius: 2,
+            trackHeight: 12,
+            thumbHeight: 18,
           ),
           showValueIndicator: false,
           min: 0,

@@ -1,4 +1,3 @@
-import 'package:anymex/database/comments/model/commentum_role.dart';
 import 'package:anymex/database/comments/model/discord_badge.dart';
 
 class Comment {
@@ -45,23 +44,16 @@ class Comment {
   List<DiscordBadge>? badges;
   List<Comment>? replies;
 
-  String? linkedUsernameFor(String service) =>
-      linkedAccounts?[service.toLowerCase() == 'myanimelist' ? 'mal' : service.toLowerCase()]?['username']?.toString();
-
-  String? get linkedAnilistUsername => linkedUsernameFor('anilist');
-  String? get linkedMalUsername => linkedUsernameFor('mal');
-  String? get linkedSimklUsername => linkedUsernameFor('simkl');
-  bool get hasLinkedAccounts => linkedAccounts?.values.any(
-          (v) => v is Map && (v['username']?.toString().isNotEmpty ?? false)) ??
-      false;
+  String? get linkedAnilistUsername => linkedAccounts?['anilist']?['username']?.toString();
+  String? get linkedMalUsername => linkedAccounts?['mal']?['username']?.toString();
+  String? get linkedSimklUsername => linkedAccounts?['simkl']?['username']?.toString();
+  bool get hasLinkedAccounts => linkedAnilistUsername != null || linkedMalUsername != null || linkedSimklUsername != null;
   bool hasSecondaryLinkedAccounts([String exclude = 'anilist']) {
     final norm = exclude.toLowerCase();
-    final normAlias = norm == 'myanimelist' ? 'mal' : norm;
-    return linkedAccounts?.entries.any((e) =>
-            e.key.toLowerCase() != normAlias &&
-            e.value is Map &&
-            (e.value['username']?.toString().isNotEmpty ?? false)) ??
-        false;
+    final hasAl = (norm != 'anilist') && linkedAnilistUsername != null && linkedAnilistUsername!.isNotEmpty;
+    final hasMal = (norm != 'mal' && norm != 'myanimelist') && linkedMalUsername != null && linkedMalUsername!.isNotEmpty;
+    final hasSimkl = (norm != 'simkl') && linkedSimklUsername != null && linkedSimklUsername!.isNotEmpty;
+    return hasAl || hasMal || hasSimkl;
   }
 
   Comment({
@@ -152,7 +144,8 @@ class Comment {
           ? (m['badges'] as List)
               .map((b) => DiscordBadge.fromMap(b as Map))
               .toList()
-          : (hasModRole(m['user_role']?.toString()) &&
+          : (m['user_role'] != null &&
+                  m['user_role'] != 'user' &&
                   DiscordBadge.getRoleBadge(m['user_role']?.toString()) != null
               ? [DiscordBadge.getRoleBadge(m['user_role']?.toString())!]
               : null),

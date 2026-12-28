@@ -1,21 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:anymex/controllers/service_handler/params.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
-import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/controllers/services/section_registry.dart';
 import 'package:anymex/controllers/services/trakt/trakt_api.dart';
 import 'package:anymex/controllers/services/trakt/trakt_auth.dart';
 import 'package:anymex/controllers/services/widgets/widgets_builders.dart';
-import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/models/Anilist/anilist_media_user.dart';
 import 'package:anymex/models/Anilist/anilist_profile.dart';
 import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/models/Service/base_service.dart';
 import 'package:anymex/models/Service/online_service.dart';
-import 'package:anymex/screens/library/online/anime_list.dart';
 import 'package:anymex/utils/function.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_image_button.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_progress.dart';
 import 'package:anymex/widgets/common/reusable_carousel.dart';
 import 'package:anymex/widgets/non_widgets/snackbar.dart';
@@ -24,12 +18,6 @@ import 'package:get/get.dart';
 
 class TraktService extends GetxController
     implements BaseService, OnlineService {
-  @override
-  ListCapabilities get listCapabilities => const ListCapabilities(
-        progress: false,
-        score: false,
-        statuses: ['PLANNING', 'COMPLETED'],
-      );
   final auth = TraktAuth();
   late final TraktApi api = TraktApi(auth);
 
@@ -83,16 +71,10 @@ class TraktService extends GetxController
     autoLogin();
   }
 
-  final RxBool isHomeLoading = false.obs;
-
   Widget _buildMediaSection(String title, RxList<Media> list) {
     return Obx(() {
-      return buildSection(
-        title,
-        list,
-        variant: DataVariant.regular,
-        isLoading: list.isEmpty && isHomeLoading.value,
-      );
+      if (list.isEmpty) return const SizedBox.shrink();
+      return buildSection(title, list, variant: DataVariant.regular);
     });
   }
 
@@ -111,19 +93,6 @@ class TraktService extends GetxController
 
   void _registerSections() {
     final registry = SectionRegistry.to;
-
-    registry.register(
-      scope: _homeScope,
-      id: 'Movies List Button',
-      title: 'Movies List Button',
-      builder: () => const SizedBox.shrink(),
-    );
-    registry.register(
-      scope: _homeScope,
-      id: 'Series List Button',
-      title: 'Series List Button',
-      builder: () => const SizedBox.shrink(),
-    );
 
     registry.register(
       scope: _homeScope,
@@ -211,90 +180,35 @@ class TraktService extends GetxController
   RxList<Widget> homeWidgets(BuildContext context) {
     return [
       Obx(() {
-        if (!isLoggedIn.value) return const SizedBox.shrink();
-        trendingMovies.length;
-        trendingShows.length;
-        animeList.length;
-        mangaList.length;
-        final showMovies =
-            SectionRegistry.to.isEnabled(_homeScope, 'Movies List Button');
-        final showSeries =
-            SectionRegistry.to.isEnabled(_homeScope, 'Series List Button');
-        if (!showMovies && !showSeries) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 15),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isDesktop = constraints.maxWidth > 600;
-              final buttonHeight = !isDesktop ? 70.0 : 90.0;
-              final itemWidth = isDesktop
-                  ? math.min(300.0, (constraints.maxWidth - 15) / 2)
-                  : (constraints.maxWidth / 2) - 20;
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (showMovies)
-                    ImageButton(
-                      width: itemWidth,
-                      height: buttonHeight,
-                      tagIcon: Icons.movie_filter_outlined,
-                      subText: '${animeList.length} items',
-                      buttonText: context.l10n.moviesList,
-                      backgroundImage: trendingMovies
-                              .firstWhereOrNull(
-                                  (e) => e.cover != null && e.cover!.isNotEmpty)
-                              ?.cover ??
-                          '',
-                      borderRadius: 16.multiplyRadius(),
-                      onPressed: () {
-                        navigate(() => AnimeList(
-                              title: context.l10n.movies,
-                              data: animeList.toList(),
-                            ));
-                      },
-                    ),
-                  if (showMovies && showSeries) const SizedBox(width: 15),
-                  if (showSeries)
-                    ImageButton(
-                    width: itemWidth,
-                    height: buttonHeight,
-                    tagIcon: Icons.tv_outlined,
-                    subText: '${mangaList.length} items',
-                    buttonText: context.l10n.seriesList,
-                    backgroundImage: trendingShows
-                            .firstWhereOrNull(
-                                (e) => e.cover != null && e.cover!.isNotEmpty)
-                            ?.cover ??
-                        '',
-                    borderRadius: 16.multiplyRadius(),
-                    onPressed: () {
-                      navigate(() => AnimeList(
-                            title: context.l10n.shows,
-                            data: mangaList.toList(),
-                          ));
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-        );
+        if (trendingMovies.isEmpty && trendingShows.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_homeScope));
       }),
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_homeScope))),
     ].obs;
   }
 
   @override
   RxList<Widget> animeWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_moviesScope))),
+      Obx(() {
+        if (trendingMovies.isEmpty && popularMovies.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_moviesScope));
+      }),
     ].obs;
   }
 
   @override
   RxList<Widget> mangaWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_seriesScope))),
+      Obx(() {
+        if (trendingShows.isEmpty && popularShows.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_seriesScope));
+      }),
     ].obs;
   }
 
@@ -305,7 +219,6 @@ class TraktService extends GetxController
   Future<void> fetchHomePage() async {
     if (_fetching) return;
     _fetching = true;
-    isHomeLoading.value = true;
     try {
       final results = await Future.wait([
         api.fetchList('/movies/trending', isMovie: true, limit: 18),
@@ -322,7 +235,6 @@ class TraktService extends GetxController
       errorSnackBar('Failed to load Trakt feed');
     } finally {
       _fetching = false;
-      isHomeLoading.value = false;
     }
   }
 
@@ -373,23 +285,7 @@ class TraktService extends GetxController
       errorSnackBar('Trakt login failed or was cancelled');
       return;
     }
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const PopScope(
-          canPop: false,
-          child: Center(child: AnymeXProgressIndicator()),
-        ),
-      );
-    }
-    try {
-      await autoLogin();
-    } finally {
-      if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
-    }
+    await autoLogin();
     if (isLoggedIn.value) {
       snackBar('Logged in to Trakt');
     }

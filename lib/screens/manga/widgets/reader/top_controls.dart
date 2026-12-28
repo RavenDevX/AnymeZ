@@ -6,7 +6,6 @@ import 'package:anymex/screens/manga/controller/reader_controller.dart';
 import 'package:anymex/screens/manga/widgets/reader/tabbed_reader_settings.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_bottomsheet.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_shape.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/widgets/common/reader_chapters_panel.dart';
 import 'package:flutter/cupertino.dart';
@@ -138,30 +137,17 @@ class ReaderTopControls extends StatelessWidget {
 
     return Row(
       children: [
-        if (isIos)
-          _buildIconButton(
-            context,
-            width: 48,
-            height: 48,
-            radius: 24,
-            isActive: false,
-            icon: CupertinoIcons.back,
-            onTap: () => Get.back(),
-          )
-        else
-          AnymeXShape(
-            size: 48,
-            color: context.colors.surfaceContainerHigh
-                .opaque(0.92, iReallyMeanIt: true),
-            onTap: () => Get.back(),
-            child: Center(
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: context.colors.onSurface,
-              ),
-            ),
-          ),
+        _buildIconButton(
+          context,
+          width: 48,
+          height: 48,
+          radius: 24,
+          isActive: false,
+          icon: isIos
+              ? CupertinoIcons.back
+              : Icons.arrow_back_ios_new_rounded,
+          onTap: () => Get.back(),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Align(
@@ -217,36 +203,18 @@ class ReaderTopControls extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        if (isIos)
-          _buildIconButton(
-            context,
-            width: 48,
-            height: 48,
-            radius: settingsRadius,
-            isActive: isSettingsOpen,
-            icon: CupertinoIcons.slider_horizontal_3,
-            onTap: () =>
-                TabbedReaderSettings(controller: controller).openSettings(context),
-          )
-        else
-          AnymeXShape(
-            size: 48,
-            color: isSettingsOpen
-                ? context.colors.primaryContainer
-                : context.colors.surfaceContainerHigh
-                    .opaque(0.92, iReallyMeanIt: true),
-            onTap: () =>
-                TabbedReaderSettings(controller: controller).openSettings(context),
-            child: Center(
-              child: Icon(
-                Icons.tune_rounded,
-                size: 20,
-                color: isSettingsOpen
-                    ? context.colors.onPrimaryContainer
-                    : context.colors.onSurface,
-              ),
-            ),
-          ),
+        _buildIconButton(
+          context,
+          width: 48,
+          height: 48,
+          radius: settingsRadius,
+          isActive: isSettingsOpen,
+          icon: isIos
+              ? CupertinoIcons.slider_horizontal_3
+              : Icons.tune_rounded,
+          onTap: () =>
+              TabbedReaderSettings(controller: controller).openSettings(context),
+        ),
       ],
     );
   }
@@ -264,30 +232,17 @@ class ReaderTopControls extends StatelessWidget {
 
     return Row(
       children: [
-        if (isIos)
-          _buildIconButton(
-            context,
-            width: 52,
-            height: 64,
-            radius: backRadius,
-            isActive: false,
-            icon: CupertinoIcons.back,
-            onTap: () => Get.back(),
-          )
-        else
-          AnymeXShape(
-            size: 56,
-            color: context.colors.surfaceContainerHigh
-                .opaque(0.92, iReallyMeanIt: true),
-            onTap: () => Get.back(),
-            child: Center(
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: context.colors.onSurface,
-              ),
-            ),
-          ),
+        _buildIconButton(
+          context,
+          width: 52,
+          height: 64,
+          radius: backRadius,
+          isActive: false,
+          icon: isIos
+              ? CupertinoIcons.back
+              : Icons.arrow_back_ios_new_rounded,
+          onTap: () => Get.back(),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: _buildGlassSurface(
@@ -357,36 +312,18 @@ class ReaderTopControls extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        if (isIos)
-          _buildIconButton(
-            context,
-            width: 52,
-            height: 64,
-            radius: settingsRadius,
-            isActive: isSettingsOpen,
-            icon: CupertinoIcons.slider_horizontal_3,
-            onTap: () =>
-                TabbedReaderSettings(controller: controller).openSettings(context),
-          )
-        else
-          AnymeXShape(
-            size: 56,
-            color: isSettingsOpen
-                ? context.colors.primaryContainer
-                : context.colors.surfaceContainerHigh
-                    .opaque(0.92, iReallyMeanIt: true),
-            onTap: () =>
-                TabbedReaderSettings(controller: controller).openSettings(context),
-            child: Center(
-              child: Icon(
-                Icons.tune_rounded,
-                size: 20,
-                color: isSettingsOpen
-                    ? context.colors.onPrimaryContainer
-                    : context.colors.onSurface,
-              ),
-            ),
-          ),
+        _buildIconButton(
+          context,
+          width: 52,
+          height: 64,
+          radius: settingsRadius,
+          isActive: isSettingsOpen,
+          icon: isIos
+              ? CupertinoIcons.slider_horizontal_3
+              : Icons.tune_rounded,
+          onTap: () =>
+              TabbedReaderSettings(controller: controller).openSettings(context),
+        ),
       ],
     );
   }

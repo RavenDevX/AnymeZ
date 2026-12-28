@@ -33,8 +33,6 @@ class UISettings {
   double grainIntensity;
   bool enableImmersiveMode;
   int navBarStyle;
-  bool navBarCollapseAnimation;
-  int seasonalEffect;
   int tileStyle;
   int tileIconShape;
   bool nestedHeaderBackOutside;
@@ -81,10 +79,8 @@ class UISettings {
     this.grainIntensity = 0.05,
     this.enableImmersiveMode = false,
     this.navBarStyle = 1,
-    this.navBarCollapseAnimation = true,
-    this.seasonalEffect = 1,
     this.tileStyle = 1,
-    this.tileIconShape = 23,
+    this.tileIconShape = 0,
     this.nestedHeaderBackOutside = false,
     this.appFontFamily = '',
     this.appFontScale = 1.0,
@@ -239,10 +235,6 @@ class UISettings {
       enableImmersiveMode: UISettingsKeys.enableImmersiveMode
           .get<bool>(uiDefaults.enableImmersiveMode),
       navBarStyle: UISettingsKeys.navBarStyle.get<int>(uiDefaults.navBarStyle),
-      navBarCollapseAnimation: UISettingsKeys.navBarCollapseAnimation
-          .get<bool>(uiDefaults.navBarCollapseAnimation),
-      seasonalEffect:
-          UISettingsKeys.seasonalEffect.get<int>(uiDefaults.seasonalEffect),
       tileStyle: UISettingsKeys.tileStyle.get<int>(uiDefaults.tileStyle),
       tileIconShape:
           UISettingsKeys.tileIconShape.get<int>(uiDefaults.tileIconShape),

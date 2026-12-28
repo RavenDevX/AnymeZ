@@ -158,7 +158,7 @@ class MangaUpdatesModels {
       chapterCount: metaSeries?['latest_chapter']?.toString() ?? '?',
       totalEpisodes: metaSeries?['latest_chapter']?.toString() ?? '?',
       rating: formatRating(metaSeries?['bayesian_rating']),
-      score: userScore?.toStringAsFixed(1),
+      score: userScore != null ? userScore.toStringAsFixed(1) : null,
       userScore: userScore,
       userProgress: progress,
       watchingStatus: listIdToStatus(listId),

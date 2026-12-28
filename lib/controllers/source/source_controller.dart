@@ -412,6 +412,7 @@ class SourceController extends GetxController implements BaseService {
     String tag, {
     String? mediaId,
   }) {
+    print('Activating extension by name: $name');
     Source? match = sources.firstWhereOrNull(
       (s) =>
           s.id?.toString() == name ||

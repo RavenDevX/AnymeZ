@@ -371,7 +371,6 @@ class _SettingsPlayerSubtitlesState extends State<SettingsPlayerSubtitles> {
                       controller.reapplySubtitlePolicy(resetUserOverride: true);
                     }
                   }
-                  setState(() {});
                 },
               ),
               AnymeXTile.toggle(
@@ -388,7 +387,6 @@ class _SettingsPlayerSubtitlesState extends State<SettingsPlayerSubtitles> {
                       controller.setAutoSubtitleByAudio(val);
                     }
                   }
-                  setState(() {});
                 },
               ),
               AnymeXTile(

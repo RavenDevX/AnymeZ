@@ -1,6 +1,5 @@
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'dart:async';
-import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/database/comments/model/commentum_role.dart';
 import 'package:anymex/database/comments/model/discord_badge.dart';
 import 'package:anymex/screens/settings/sub_settings/widgets/moderation_action_sheet.dart';
@@ -198,21 +197,6 @@ class _SettingsModerationState extends State<SettingsModeration> {
   }
 }
 
-String clientTypeLabel(String value) {
-  final l10n = Get.context?.l10n;
-  for (final service in ServicesType.values) {
-    if (service.name == value) {
-      return switch (service) {
-        ServicesType.anilist => l10n?.anilist ?? 'AniList',
-        ServicesType.mal => l10n?.mal ?? 'MAL',
-        ServicesType.simkl => l10n?.simkl ?? 'Simkl',
-        _ => service.displayName,
-      };
-    }
-  }
-  return value;
-}
-
 class _UserSearchSheet extends StatefulWidget {
   final TextEditingController searchController;
   final CommentumService commentumService;
@@ -234,8 +218,9 @@ class _UserSearchSheetState extends State<_UserSearchSheet> {
   Timer? _debounce;
 
   final _clientTypes = [
-    for (final service in ServicesType.commentumServices)
-      (service.name, clientTypeLabel(service.name)),
+    ('anilist', 'AniList'),
+    ('mal', 'MAL'),
+    ('simkl', 'Simkl'),
   ];
 
   @override
@@ -713,7 +698,7 @@ class _UserSearchSheetState extends State<_UserSearchSheet> {
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
-                                          if (role.hasModRole) ...[
+                                          if (role != 'user') ...[
                                             const SizedBox(width: 6),
                                             AnymeXContainer(
                                               padding:
@@ -1593,10 +1578,11 @@ class _UserListPageState extends State<UserListPage> {
                   items: [
                     DropdownMenuItem<String?>(
                         value: null, child: Text(context.l10n.all)),
-                    for (final service in ServicesType.commentumServices)
-                      DropdownMenuItem(
-                          value: service.name,
-                          child: Text(clientTypeLabel(service.name))),
+                    DropdownMenuItem(
+                        value: 'anilist', child: Text(context.l10n.anilist)),
+                    DropdownMenuItem(value: 'mal', child: Text(context.l10n.mal)),
+                    DropdownMenuItem(
+                        value: 'simkl', child: Text(context.l10n.simkl)),
                   ],
                   onChanged: (value) {
                     selectedClientTypeFilter.value = value ?? '';

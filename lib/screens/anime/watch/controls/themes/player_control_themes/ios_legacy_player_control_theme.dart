@@ -11,7 +11,6 @@ import 'package:anymex/screens/anime/watch/controls/themes/setup/player_control_
 import 'package:anymex/screens/anime/watch/controls/widgets/bottom_sheet.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/control_button.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/decoder_quick_button.dart';
-import 'package:anymex/screens/anime/watch/controls/widgets/player_control_buttons.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/progress_slider.dart';
 import 'package:anymex/services/cast/widgets/cast_device_dialog.dart';
 import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
@@ -381,9 +380,6 @@ class IosLegacyPlayerControlTheme extends PlayerControlTheme {
         List<String>.from(decodedConfig['leftButtonIds'] ?? []);
     final List<String> rightButtonIds =
         List<String>.from(decodedConfig['rightButtonIds'] ?? []);
-    final List<String> popupIds = resolvePlayerPopupButtonIds(decodedConfig)
-        .where((id) => shouldDisplayPlayerControl(id, controller))
-        .toList();
     final Map<String, dynamic> buttonConfigs =
         Map<String, dynamic>.from(decodedConfig['buttonConfigs'] ?? {});
 
@@ -572,8 +568,7 @@ class IosLegacyPlayerControlTheme extends PlayerControlTheme {
 
     if (controller.isTorrentStream.value &&
         !leftButtonIds.contains('torrent') &&
-        !rightButtonIds.contains('torrent') &&
-        !popupIds.contains('torrent')) {
+        !rightButtonIds.contains('torrent')) {
       final torrentBtn = buttonWidgets['torrent'];
       if (torrentBtn != null) {
         if (leftWidgets.isNotEmpty) {
@@ -589,19 +584,12 @@ class IosLegacyPlayerControlTheme extends PlayerControlTheme {
     final watchTogetherPresent = (leftButtonIds.contains('watch_together') &&
             isVisible('watch_together')) ||
         (rightButtonIds.contains('watch_together') &&
-            isVisible('watch_together')) ||
-        popupIds.contains('watch_together');
+            isVisible('watch_together'));
     if (inWatchTogetherRoom && !watchTogetherPresent) {
       final watchTogetherBtn = buttonWidgets['watch_together'];
       if (watchTogetherBtn != null) {
         rightWidgets.add(watchTogetherBtn);
       }
-    }
-
-    if (popupIds.isNotEmpty) {
-      rightWidgets.add(
-        buildPlayerPopupMenuButton(context, controller, popupIds),
-      );
     }
 
     final isDesktop = !_isMobilePlatform;

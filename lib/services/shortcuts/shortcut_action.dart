@@ -103,40 +103,40 @@ abstract final class ShortcutActions {
         scope: ShortcutScope.global,
         defaults: [_k(_L.escape), _mod(_L.bracketLeft)],
         searchTags: ['close', 'escape', 'return', 'pop']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'library.search', title: 'Search Library', category: _library,
         scope: ShortcutScope.global, blockInImmersive: true,
         searchTags: ['find', 'filter', 'my library']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'library.sortOptions', title: 'Open Library Sort & Layout Options',
         category: _library, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['sort', 'layout']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'library.openLocal', title: 'Open Local Library',
         category: _library, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['folders', 'offline']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'library.openAnimeMovieList', title: 'Open Anime/Movie List',
         category: _library, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['anilist', 'mal', 'simkl', 'anime', 'movies']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'library.openMangaShowsList', title: 'Open Manga/Shows List',
         category: _library, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['anilist', 'mal', 'simkl', 'manga', 'shows']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'history.search', title: 'Search History', category: _history,
         scope: ShortcutScope.global, blockInImmersive: true,
         searchTags: ['find', 'filter', 'recent']),
 
-    const ShortcutAction(
+    ShortcutAction(
         id: 'service.anilist', title: 'Switch to AniList',
         category: _service, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['tracker', 'account']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'service.mal', title: 'Switch to MyAnimeList',
         category: _service, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['tracker', 'mal', 'account']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'service.simkl', title: 'Switch to SIMKL',
         category: _service, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['tracker', 'account']),
@@ -179,7 +179,7 @@ abstract final class ShortcutActions {
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, defaults: [_mod(_L.keyS, alt: true)],
         searchTags: ['anilist', 'mal', 'simkl', 'accounts']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'settings.discord', title: 'Open Discord RPC Settings',
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['presence', 'rpc']),
@@ -187,7 +187,7 @@ abstract final class ShortcutActions {
         id: 'settings.comments', title: 'Open Comments Settings',
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, defaults: [_mod(_L.keyC, alt: true)]),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'settings.content', title: 'Open Content & Preferences',
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['language', 'nsfw']),
@@ -196,11 +196,11 @@ abstract final class ShortcutActions {
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, defaults: [_mod(_L.keyE, alt: true)],
         searchTags: ['sources', 'repos', 'addons']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'settings.storage', title: 'Open Storage & Backup',
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['backup', 'cache', 'restore']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'settings.cloudSync', title: 'Open Cloud Sync',
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['webdav', 'sync']),
@@ -213,11 +213,11 @@ abstract final class ShortcutActions {
         id: 'settings.logs', title: 'Open Logs', category: _settings,
         scope: ShortcutScope.global, blockInImmersive: true,
         defaults: [_mod(_L.keyL, alt: true)], searchTags: ['debug']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'settings.donation', title: 'Open Donation Page',
         category: _settings, scope: ShortcutScope.global,
         blockInImmersive: true, searchTags: ['support', 'ko-fi']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'settings.about', title: 'Open About', category: _settings,
         scope: ShortcutScope.global, blockInImmersive: true,
         searchTags: ['version', 'updates']),
@@ -227,16 +227,16 @@ abstract final class ShortcutActions {
         category: _appearance, scope: ShortcutScope.global,
         defaults: [_mod(_L.keyL, shift: true)],
         searchTags: ['dark mode', 'light mode', 'switch']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'theme.light', title: 'Switch to Light Theme',
         category: _appearance, scope: ShortcutScope.global),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'theme.dark', title: 'Switch to Dark Theme',
         category: _appearance, scope: ShortcutScope.global),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'theme.system', title: 'Follow System Theme',
         category: _appearance, scope: ShortcutScope.global),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'theme.oled', title: 'Toggle OLED Mode', category: _appearance,
         scope: ShortcutScope.global, searchTags: ['black', 'amoled']),
 
@@ -322,31 +322,31 @@ abstract final class ShortcutActions {
         id: 'player.toggleControls', title: 'Show / Hide Controls',
         category: _pv, scope: ShortcutScope.player,
         defaults: [_k(_L.keyH)], searchTags: ['ui', 'overlay']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.toggleTimestampMode', title: 'Toggle Playback Time Display',
         category: _pv, scope: ShortcutScope.player,
         searchTags: ['remaining', 'elapsed', 'timestamp']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.openChaptersPane', title: 'Open Chapters & Timestamps',
         category: _pe, scope: ShortcutScope.player,
         searchTags: ['pane', 'timestamps']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.openEpisodePlaylist', title: 'Open Episode Playlist',
         category: _pe, scope: ShortcutScope.player,
         searchTags: ['episodes', 'playlist']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.openSubtitlesPane', title: 'Open Subtitle Pane',
         category: _pv, scope: ShortcutScope.player,
         searchTags: ['captions', 'tracks']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.openAudioPane', title: 'Open Audio Track Pane',
         category: _pv, scope: ShortcutScope.player,
         searchTags: ['sound']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.openSourceQualityPane', title: 'Open Source & Quality Pane',
         category: _pv, scope: ShortcutScope.player,
         searchTags: ['server', 'resolution']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'player.openSubtitleSyncPane', title: 'Open Subtitle Sync Pane',
         category: _pv, scope: ShortcutScope.player,
         searchTags: ['sync', 'offset']),
@@ -470,15 +470,15 @@ abstract final class ShortcutActions {
   static const _s = 'Search';
 
   static final List<ShortcutAction> search = [
-    const ShortcutAction(
+    ShortcutAction(
         id: 'search.cycleMediaType', title: 'Cycle Search Media Type',
         category: _s, scope: ShortcutScope.mediaSearch,
         searchTags: ['anime', 'manga', 'novel', 'switch']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'search.cycleService', title: 'Cycle Available Search Service',
         category: _s, scope: ShortcutScope.mediaSearch,
         searchTags: ['anilist', 'mal', 'simkl', 'extensions', 'tracker']),
-    const ShortcutAction(
+    ShortcutAction(
         id: 'search.openFilters', title: 'Open Search Filters',
         category: _s, scope: ShortcutScope.mediaSearch,
         searchTags: ['filter', 'genres', 'sort']),

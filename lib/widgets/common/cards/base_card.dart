@@ -1,10 +1,8 @@
-import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/models/models_convertor/carousel/carousel_data.dart';
 import 'package:anymex/utils/function.dart';
 import 'package:anymex/widgets/common/cards/card_components.dart';
 import 'package:anymex_extension_runtime_bridge/Models/Source.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 abstract class CarouselCard extends StatelessWidget {
   final CarouselData itemData;
@@ -77,11 +75,7 @@ abstract class CarouselCard extends StatelessWidget {
       type: type,
       position: BadgePosition.topLeft,
     );
-    final ratingPos = Get.isRegistered<Settings>()
-        ? Get.find<Settings>().cardCustomization.ratingPosition
-        : 'top_right';
-    final score =
-        ratingPos == 'top_right' ? resolveListCardScore(itemData, variant) : null;
+    final score = resolveListCardScore(itemData, variant);
 
     return Positioned(
       top: 6,

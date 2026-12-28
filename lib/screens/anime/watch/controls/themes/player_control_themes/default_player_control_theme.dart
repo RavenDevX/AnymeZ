@@ -21,11 +21,11 @@ class DefaultPlayerControlTheme extends PlayerControlTheme {
 
   @override
   Widget buildCenterControls(BuildContext context, PlayerController controller) {
-    return const CenterControls(useCloverStyle: true);
+    return const CenterControls();
   }
 
   @override
   Widget buildTopControls(BuildContext context, PlayerController controller) {
-    return const TopControls(useCloverStyle: true);
+    return const TopControls();
   }
 }

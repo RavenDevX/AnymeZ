@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:anymex/controllers/discord/discord_oauth.dart';
 import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/isar_models/chapter.dart';
 import 'package:anymex/database/isar_models/episode.dart';
@@ -114,8 +113,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
 
   WebSocket? _gatewaySocket;
   Timer? _heartbeatTimer;
-  Timer? _headlessHeartbeatTimer;
-  Map<String, dynamic>? _lastHeadlessActivity;
   int? _heartbeatInterval;
   int? _sequenceNumber;
 
@@ -127,7 +124,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
   final _isConnected = false.obs;
   final _isMobile = (Platform.isAndroid || Platform.isIOS).obs;
   final _token = ''.obs;
-  final _isOAuthLinked = false.obs;
   final Rx<DiscordProfile?> profile = Rx<DiscordProfile?>(null);
   final _isLoading = false.obs;
   final _enabled = true.obs;
@@ -136,8 +132,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
 
   bool get isConnected => _isConnected.value;
   bool get isMobile => _isMobile.value;
-  bool get isLoggedIn => _token.value.isNotEmpty || _isOAuthLinked.value;
-  bool get isOAuthLinked => _isOAuthLinked.value;
+  bool get isLoggedIn => _token.value.isNotEmpty;
   bool get isLoading => _isLoading.value;
   bool get _isIncognito =>
       Get.isRegistered<Settings>() && Get.find<Settings>().isIncognito.value;
@@ -166,50 +161,23 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
     _enabled.value = General.discordRpcEnabled.get<bool>(true);
-    _isOAuthLinked.value = DiscordOAuth.isLinked;
     await _loadToken();
-    if (isLoggedIn && _enabled.value) {
+    if (_token.value.isNotEmpty && _enabled.value) {
       await _loadProfile();
-      if (DiscordOAuth.isLinked) {
-        await fetchUserProfile();
-      }
       await connect();
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!_enabled.value || !isLoggedIn) return;
+    if (!_enabled.value || _token.value.isEmpty || !isMobile) return;
 
     if (state == AppLifecycleState.resumed) {
-      _isOAuthLinked.value = DiscordOAuth.isLinked;
-      if (DiscordOAuth.isLinked) {
-        _isConnected.value = true;
-        unawaited(_resumeHeadlessPresence());
-      } else if (isMobile) {
-        unawaited(_reconnect());
-      } else if (_discordRPC == null || !_isConnected.value) {
-        unawaited(_reconnect());
+      if (!_isConnected.value || _gatewaySocket == null) {
+        _reconnect();
       }
-    } else if (state == AppLifecycleState.paused && isMobile) {
-      unawaited(_enqueuePresenceUpdate(_clearPresenceInternal));
     } else if (state == AppLifecycleState.detached) {
-      unawaited(_cleanBackgroundDisconnect());
-    }
-  }
-
-  Future<void> _resumeHeadlessPresence() async {
-    final last = _lastHeadlessActivity;
-    if (last == null) {
-      if (_lastPresenceReplay != null) {
-        await _lastPresenceReplay!();
-      }
-      return;
-    }
-    final ok = await DiscordOAuth.updateHeadlessPresence(last);
-    if (ok) {
-      _isConnected.value = true;
-      _armHeadlessHeartbeat();
+      _cleanBackgroundDisconnect();
     }
   }
 
@@ -251,117 +219,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
     profile.value = userProfile;
   }
 
-  Future<void> _sendMobilePresence(String presencePayload) async {
-    _isOAuthLinked.value = DiscordOAuth.isLinked;
-    if (DiscordOAuth.isLinked) {
-      try {
-        final decoded = jsonDecode(presencePayload);
-        final d = decoded is Map ? decoded['d'] : null;
-        final activities = d is Map ? d['activities'] : null;
-        if (activities is List && activities.isNotEmpty && activities.first is Map) {
-          final activity = Map<String, dynamic>.from(activities.first as Map);
-          activity['application_id'] = DiscordOAuth.applicationId;
-          activity['platform'] = Platform.isIOS
-              ? 'ios'
-              : Platform.isAndroid
-                  ? 'android'
-                  : 'desktop';
-          final timestamps = activity['timestamps'];
-          if (timestamps is Map) {
-            activity['timestamps'] = timestamps.map(
-              (key, value) => MapEntry(key, value.toString()),
-            );
-          }
-          final metadata = activity['metadata'];
-          final buttonUrls = metadata is Map ? metadata['button_urls'] : null;
-          final buttons = activity['buttons'];
-          if (buttons is List) {
-            activity['buttons'] = [
-              for (var i = 0; i < buttons.length; i++)
-                if (buttons[i] is String)
-                  {
-                    'label': buttons[i],
-                    if (buttonUrls is List &&
-                        i < buttonUrls.length &&
-                        buttonUrls[i] is String)
-                      'url': buttonUrls[i],
-                  }
-                else
-                  buttons[i],
-            ];
-            if (metadata is Map) {
-              final updatedMetadata = Map<String, dynamic>.from(metadata);
-              updatedMetadata.remove('button_urls');
-              if (updatedMetadata.isEmpty) {
-                activity.remove('metadata');
-              } else {
-                activity['metadata'] = updatedMetadata;
-              }
-            }
-          }
-          _lastHeadlessActivity = activity;
-          final ok = await DiscordOAuth.updateHeadlessPresence(activity);
-          if (ok) {
-            _isConnected.value = true;
-            _armHeadlessHeartbeat();
-          } else {
-            print('Failed to update Discord headless presence');
-          }
-        }
-      } catch (e) {
-        print('Error updating Discord headless presence: $e');
-      }
-      return;
-    }
-    _gatewaySocket?.add(presencePayload);
-  }
-
-  void _armHeadlessHeartbeat() {
-    _headlessHeartbeatTimer?.cancel();
-    _headlessHeartbeatTimer = Timer(const Duration(minutes: 9), () async {
-      final last = _lastHeadlessActivity;
-      if (last == null || !DiscordOAuth.isLinked || !_enabled.value) return;
-      final ok = await DiscordOAuth.updateHeadlessPresence(last);
-      if (ok && _lastHeadlessActivity != null) {
-        _armHeadlessHeartbeat();
-      }
-    });
-  }
-
-  Future<bool> loginWithOAuth(BuildContext context) async {
-    _isLoading.value = true;
-    try {
-      final ok = await DiscordOAuth.connect(context);
-      if (!ok) return false;
-      await _disconnect();
-      _isOAuthLinked.value = true;
-      _token.value = 'OAUTH';
-      await fetchUserProfile();
-      await connect();
-      if (Get.context != null) {
-        snackBar(Get.context!.l10n
-            .successfullyLoggedInAs(profile.value?.displayName ?? 'User'));
-      }
-      return true;
-    } finally {
-      _isLoading.value = false;
-    }
-  }
-
   Future<void> fetchUserProfile() async {
-    if (DiscordOAuth.isLinked) {
-      _isLoading.value = true;
-      try {
-        final data = await DiscordOAuth.fetchUserProfile();
-        if (data != null) {
-          await _saveProfile(DiscordProfile.fromJson(data));
-        }
-      } catch (_) {} finally {
-        _isLoading.value = false;
-      }
-      return;
-    }
-
     if (_token.value.isEmpty) {
       print('No token available');
       return;
@@ -423,19 +281,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
     _connectCompleter = Completer<void>();
 
     try {
-      _isOAuthLinked.value = DiscordOAuth.isLinked;
-      if (DiscordOAuth.isLinked) {
-        _isConnected.value = true;
-        if (_lastPresenceReplay != null) {
-          unawaited(_lastPresenceReplay!());
-        } else {
-          unawaited(updateBrowsingPresence(
-            activity: kDebugMode ? 'Working on the App' : null,
-            details: kDebugMode ? 'Coding' : null,
-          ));
-        }
-        return;
-      }
       if (isMobile) {
         if (_token.value.isEmpty) {
           print('No token found. Please login first.');
@@ -492,12 +337,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
   }
 
   bool _canUseDesktopRpc(String action) {
-    _isOAuthLinked.value = DiscordOAuth.isLinked;
-    if (DiscordOAuth.isLinked) {
-      if (_isConnected.value) return true;
-      print('Skipping $action: Discord OAuth not connected');
-      return false;
-    }
     if (isMobile) {
       final socketReady = _gatewaySocket != null && _isConnected.value;
       if (!socketReady) {
@@ -529,7 +368,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
           }
         },
         onDone: () {
-          print('Gateway connection closed: ${_gatewaySocket?.closeCode} ${_gatewaySocket?.closeReason ?? ''}');
+          print('Gateway connection closed');
           _isConnected.value = false;
           _heartbeatTimer?.cancel();
           if (_readyCompleter != null && !_readyCompleter!.isCompleted) {
@@ -542,9 +381,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
         const Duration(seconds: 10),
         onTimeout: () {},
       );
-      if (_isConnected.value) {
-        print('Connected to Discord Gateway (Mobile)');
-      }
+      print('Connected to Discord Gateway (Mobile)');
     } catch (e) {
       print('Failed to connect to Discord Gateway: $e');
       _isConnected.value = false;
@@ -558,18 +395,9 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
     final data = jsonDecode(message);
     final op = data['op'];
 
-    if (data['s'] != null) {
-      _sequenceNumber = data['s'];
-    }
+    _sequenceNumber = data['s'];
 
     switch (op) {
-      case 7:
-        print('Discord Gateway requested reconnect');
-        _reconnect();
-        break;
-      case 9:
-        print('Discord Gateway invalid session');
-        break;
       case 10:
         _heartbeatInterval = data['d']['heartbeat_interval'];
         _heartbeatAckReceived = true;
@@ -648,9 +476,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
 
   Future<String> _processImageUrl(String? url) async {
     try {
-      if (DiscordOAuth.isLinked) {
-        return url ?? _getAppIconUrl();
-      }
       if (Platform.isAndroid || Platform.isIOS) {
         final processedUrl = await urlToDcAsset(url ?? _getAppIconUrl());
         print('Processed image URL: $processedUrl');
@@ -820,7 +645,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
       final largeImg = await _processImageUrl(coverUrl);
       final smallImg = await _processImageUrl(_getAppIconUrl());
 
-      if (isMobile || DiscordOAuth.isLinked) {
+      if (isMobile) {
         final presencePayload = jsonEncode({
           'op': 3,
           'd': {
@@ -859,7 +684,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
             'afk': false,
           },
         });
-        await _sendMobilePresence(presencePayload);
+        _gatewaySocket?.add(presencePayload);
         print('Anime presence updated successfully (Mobile)');
       } else {
         try {
@@ -942,7 +767,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
       final largeImg = await _processImageUrl(coverUrl);
       final smallImg = await _processImageUrl(_getAppIconUrl());
 
-      if (isMobile || DiscordOAuth.isLinked) {
+      if (isMobile) {
         final presencePayload = jsonEncode({
           'op': 3,
           'd': {
@@ -976,7 +801,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
             'afk': false,
           },
         });
-        await _sendMobilePresence(presencePayload);
+        _gatewaySocket?.add(presencePayload);
         print('Paused anime presence updated successfully (Mobile)');
       } else {
         try {
@@ -1079,7 +904,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
       final largeImg = await _processImageUrl(coverUrl);
       final smallImg = await _processImageUrl(_getAppIconUrl());
 
-      if (isMobile || DiscordOAuth.isLinked) {
+      if (isMobile) {
         final presencePayload = jsonEncode({
           'op': 3,
           'd': {
@@ -1113,7 +938,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
             'afk': false,
           },
         });
-        await _sendMobilePresence(presencePayload);
+        _gatewaySocket?.add(presencePayload);
         print('Manga presence updated successfully (Mobile)');
       } else {
         try {
@@ -1200,7 +1025,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
       final largeImg = await _processImageUrl(media.cover ?? media.poster);
       final smallImg = await _processImageUrl(_getAppIconUrl());
 
-      if (isMobile || DiscordOAuth.isLinked) {
+      if (isMobile) {
         final presencePayload = jsonEncode({
           'op': 3,
           'd': {
@@ -1234,7 +1059,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
             'afk': false,
           },
         });
-        await _sendMobilePresence(presencePayload);
+        _gatewaySocket?.add(presencePayload);
         print('Media presence updated successfully (Mobile)');
       } else {
         try {
@@ -1320,7 +1145,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
 
       final iconImg = await _processImageUrl(_getAppIconUrl());
 
-      if (isMobile || DiscordOAuth.isLinked) {
+      if (isMobile) {
         final presencePayload = jsonEncode({
           'op': 3,
           'd': {
@@ -1350,7 +1175,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
             'afk': false,
           },
         });
-        await _sendMobilePresence(presencePayload);
+        _gatewaySocket?.add(presencePayload);
         print('Browsing presence updated successfully (Mobile)');
       } else {
         try {
@@ -1380,13 +1205,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
 
   Future<void> _clearPresenceInternal() async {
     if (!_isConnected.value) return;
-
-    if (DiscordOAuth.isLinked) {
-      _headlessHeartbeatTimer?.cancel();
-      _headlessHeartbeatTimer = null;
-      await DiscordOAuth.clearHeadlessPresence();
-      return;
-    }
 
     if (isMobile) {
       final payload = {
@@ -1425,8 +1243,6 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
     if (_readyCompleter != null && !_readyCompleter!.isCompleted) {
       _readyCompleter!.complete();
     }
-    _headlessHeartbeatTimer?.cancel();
-    _headlessHeartbeatTimer = null;
     if (isMobile) {
       _heartbeatTimer?.cancel();
       await _gatewaySocket?.close();
@@ -1453,7 +1269,7 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
     _enabled.value = value;
     General.discordRpcEnabled.set(value);
     if (value) {
-      if (isLoggedIn) {
+      if (_token.value.isNotEmpty) {
         await _loadProfile();
         await connect();
       }
@@ -1466,19 +1282,11 @@ class DiscordRPCController extends GetxController with WidgetsBindingObserver {
   Future<void> logout() async {
     await clearPresence();
     await _disconnect();
-    if (DiscordOAuth.isLinked) {
-      await DiscordOAuth.revoke();
-    }
-    _isOAuthLinked.value = false;
-    _lastHeadlessActivity = null;
 
     DiscordKeys.profile.delete();
     DiscordKeys.token.delete();
-    _token.value = isMobile ? '' : 'DESKTOP';
+    _token.value = '';
     profile.value = null;
-    if (!isMobile && _enabled.value) {
-      await connect();
-    }
 
     if (Get.context != null) {
       snackBar(Get.context!.l10n.loggedOutFromDiscord);

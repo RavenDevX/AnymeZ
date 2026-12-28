@@ -7,7 +7,6 @@ import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/control_button.dart';
 import 'package:anymex/services/cast/widgets/cast_device_dialog.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_popup_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
@@ -27,37 +26,37 @@ class PlayerControlItemMeta {
 }
 
 List<PlayerControlItemMeta> get playerControlCatalog => [
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'lock',
     name: 'Lock Controls',
     icon: Icons.lock_rounded,
     defaultSlot: 'top',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'pip',
     name: 'Picture in Picture',
     icon: Icons.picture_in_picture_rounded,
     defaultSlot: 'top',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'settings',
     name: 'Player Settings',
     icon: Icons.settings_rounded,
     defaultSlot: 'top',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'chapters',
     name: 'Chapters',
     icon: Icons.bookmarks_rounded,
     defaultSlot: 'left',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'playlist',
     name: 'Playlist',
     icon: Icons.playlist_play_rounded,
     defaultSlot: 'left',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'torrent',
     name: 'Torrent Files',
     icon: Icons.folder_zip_rounded,
@@ -69,31 +68,31 @@ List<PlayerControlItemMeta> get playerControlCatalog => [
     icon: Icons.tune_rounded,
     defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'source',
     name: 'Quality',
     icon: Icons.high_quality_rounded,
     defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'tracks',
     name: 'Subtitles',
     icon: Icons.subtitles_rounded,
     defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'audio',
     name: 'Audio',
     icon: Icons.volume_up_rounded,
     defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'sync_subs',
     name: 'Sync Subs',
     icon: Icons.sync_rounded,
-    defaultSlot: 'popup',
+    defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'speed',
     name: 'Speed',
     icon: Icons.speed_rounded,
@@ -103,31 +102,31 @@ List<PlayerControlItemMeta> get playerControlCatalog => [
     id: 'orientation',
     name: Get.context!.l10n.orientationLabel,
     icon: Icons.screen_rotation_rounded,
-    defaultSlot: 'popup',
+    defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'aspect_ratio',
     name: 'Aspect Ratio',
     icon: Icons.fit_screen,
     defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'external_player',
     name: 'External Player',
     icon: Icons.launch_rounded,
-    defaultSlot: 'popup',
+    defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'watch_together',
     name: 'Watch Together',
     icon: Icons.people_outline_rounded,
-    defaultSlot: 'popup',
+    defaultSlot: 'right',
   ),
-  const PlayerControlItemMeta(
+  PlayerControlItemMeta(
     id: 'cast',
     name: 'Cast to Device',
     icon: Icons.cast_rounded,
-    defaultSlot: 'popup',
+    defaultSlot: 'right',
   ),
 ];
 
@@ -147,161 +146,6 @@ List<String> resolvePlayerTopButtonIds(Map<String, dynamic> decodedConfig) {
   return ['lock', 'pip', 'settings'];
 }
 
-List<String> resolvePlayerPopupButtonIds(Map<String, dynamic> decodedConfig) {
-  if (decodedConfig.containsKey('popupButtonIds')) {
-    return List<String>.from(decodedConfig['popupButtonIds'] ?? []);
-  }
-  return [];
-}
-
-String playerControlLabel(
-  BuildContext context,
-  PlayerController controller,
-  String id,
-) {
-  if (id == 'orientation') {
-    return controller.isOrientationLocked.value
-        ? context.l10n.unlockOrientation
-        : context.l10n.lockOrientation;
-  }
-  for (final item in playerControlCatalog) {
-    if (item.id == id) return item.name;
-  }
-  return switch (id) {
-    'airplay' => 'AirPlay',
-    _ => id,
-  };
-}
-
-IconData playerControlIcon(PlayerController controller, String id) {
-  if (id == 'orientation') {
-    return controller.isOrientationLocked.value
-        ? Icons.screen_lock_rotation_rounded
-        : Icons.screen_rotation_rounded;
-  }
-  if (id == 'watch_together' &&
-      Get.isRegistered<WatchiumService>() &&
-      Get.find<WatchiumService>().inRoom.value) {
-    return Icons.people_rounded;
-  }
-  for (final item in playerControlCatalog) {
-    if (item.id == id) return item.icon;
-  }
-  return switch (id) {
-    'airplay' => Icons.airplay_rounded,
-    _ => Icons.more_horiz_rounded,
-  };
-}
-
-Widget buildPlayerPopupMenuButton(
-  BuildContext context,
-  PlayerController controller,
-  List<String> popupIds, {
-  Widget? child,
-}) {
-  return AnymeXPopupMenuButton<String>(
-    items: [
-      for (final id in popupIds)
-        AnymeXMenuItem<String>(
-          value: id,
-          title: playerControlLabel(context, controller, id),
-          leadingIcon: playerControlIcon(controller, id),
-        ),
-    ],
-    onSelected: (id) {
-      if (id != null) {
-        triggerPlayerControlAction(context, controller, id);
-      }
-    },
-    child: child ??
-        const Padding(
-          padding: EdgeInsets.all(6),
-          child: Icon(
-            Icons.more_horiz_rounded,
-            size: 22,
-          ),
-        ),
-  );
-}
-
-void triggerPlayerControlAction(
-  BuildContext context,
-  PlayerController controller,
-  String id,
-) {
-  switch (id) {
-    case 'playlist':
-      controller.isEpisodePaneOpened.value =
-          !controller.isEpisodePaneOpened.value;
-      break;
-    case 'chapters':
-      controller.isChaptersPaneOpened.value =
-          !controller.isChaptersPaneOpened.value;
-      break;
-    case 'shaders':
-      controller.openColorProfileBottomSheet(context);
-      break;
-    case 'source':
-      controller.isSourcePaneOpened.value =
-          !controller.isSourcePaneOpened.value;
-      break;
-    case 'tracks':
-      controller.isTracksPaneOpened.value =
-          !controller.isTracksPaneOpened.value;
-      break;
-    case 'audio':
-      controller.isAudioPaneOpened.value =
-          !controller.isAudioPaneOpened.value;
-      break;
-    case 'sync_subs':
-      controller.isSyncSubsPaneOpened.value =
-          !controller.isSyncSubsPaneOpened.value;
-      break;
-    case 'speed':
-      controller.isSpeedPaneOpened.value =
-          !controller.isSpeedPaneOpened.value;
-      break;
-    case 'orientation':
-      controller.toggleOrientation();
-      break;
-    case 'aspect_ratio':
-      controller.toggleVideoFit();
-      break;
-    case 'external_player':
-      controller.launchExternalPlayer();
-      break;
-    case 'cast':
-      CastDeviceDialog.show(context, controller);
-      break;
-    case 'lock':
-      controller.isLocked.value = true;
-      break;
-    case 'pip':
-      controller.enterPip();
-      break;
-    case 'airplay':
-      controller.showAirPlayPicker();
-      break;
-    case 'settings':
-      if (controller.isPreview) return;
-      controller.isSettingsPaneOpened.value =
-          !controller.isSettingsPaneOpened.value;
-      break;
-    case 'watch_together':
-      if (!Get.isRegistered<WatchiumService>()) return;
-      final watchium = Get.find<WatchiumService>();
-      if (watchium.inRoom.value) {
-        watchium.isPartyPaneOpened.value = !watchium.isPartyPaneOpened.value;
-      } else {
-        controller.isWatchTogetherPaneOpened.value =
-            !controller.isWatchTogetherPaneOpened.value;
-      }
-      break;
-    default:
-      break;
-  }
-}
-
 Map<String, Widget> buildPlayerControlButtonMap(
   BuildContext context,
   PlayerController controller,
@@ -313,7 +157,7 @@ Map<String, Widget> buildPlayerControlButtonMap(
         controller.isChaptersPaneOpened.value =
             !controller.isChaptersPaneOpened.value;
       },
-      tooltip: context.l10n.chapters,
+      tooltip: context.l10n.chaptersTimestamps,
       compact: true,
     ),
     'playlist': ControlButton(

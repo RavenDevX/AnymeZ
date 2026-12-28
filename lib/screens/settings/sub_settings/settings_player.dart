@@ -5,7 +5,6 @@ import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/media_indicator_theme_registry.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/player_control_theme_registry.dart';
-import 'package:anymex/screens/anime/watch/controls/widgets/speed_popup.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_controls.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_engine.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_shaders.dart';
@@ -78,7 +77,7 @@ class _SettingsPlayerState extends State<SettingsPlayer> {
   }
 
   void _showPlaybackSpeedDialog() {
-    final speeds = loadPlaybackSpeedPresets();
+    final speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
     showSelectionDialog<double>(
       title: context.l10n.playbackSpeed,
       items: speeds,

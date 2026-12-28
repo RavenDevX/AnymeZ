@@ -1,21 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:anymex/controllers/service_handler/params.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
-import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/controllers/services/mangabaka/mangabaka_api.dart';
 import 'package:anymex/controllers/services/mangabaka/mangabaka_auth.dart';
 import 'package:anymex/controllers/services/section_registry.dart';
 import 'package:anymex/controllers/services/widgets/widgets_builders.dart';
-import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/models/Anilist/anilist_media_user.dart';
 import 'package:anymex/models/Anilist/anilist_profile.dart';
 import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/models/Service/base_service.dart';
 import 'package:anymex/models/Service/online_service.dart';
-import 'package:anymex/screens/library/online/manga_list.dart';
 import 'package:anymex/utils/function.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_image_button.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_progress.dart';
 import 'package:anymex/widgets/common/reusable_carousel.dart';
 import 'package:anymex/widgets/non_widgets/snackbar.dart';
@@ -25,12 +19,6 @@ import 'package:get/get.dart';
 
 class MangaBakaService extends GetxController
     implements BaseService, OnlineService {
-  @override
-  ListCapabilities get listCapabilities => const ListCapabilities(
-        progress: true,
-        score: true,
-        isPrivate: true,
-      );
   final auth = MangaBakaAuth();
   late final MangaBakaApi api = MangaBakaApi(auth);
 
@@ -90,12 +78,6 @@ class MangaBakaService extends GetxController
   void _registerSections() {
     final registry = SectionRegistry.to;
 
-    registry.register(
-      scope: _homeScope,
-      id: 'List Buttons',
-      title: 'List Buttons',
-      builder: () => const SizedBox.shrink(),
-    );
     registry.register(
       scope: _homeScope,
       id: 'Continue Reading',
@@ -246,20 +228,20 @@ class MangaBakaService extends GetxController
     autoLogin();
   }
 
-  final RxBool isHomeLoading = false.obs;
-
   Widget _buildMediaSection(
     String title,
     RxList<Media> list, {
     ItemType type = ItemType.manga,
   }) {
     return Obx(() {
+      if (list.isEmpty) {
+        return const SizedBox.shrink();
+      }
       return buildSection(
         title,
         list,
         type: type,
         variant: DataVariant.regular,
-        isLoading: list.isEmpty && isHomeLoading.value,
       );
     });
   }
@@ -272,8 +254,7 @@ class MangaBakaService extends GetxController
         if (filterType == null) return true;
         return (e.type ?? '').toUpperCase() == filterType;
       }).toList();
-      final loading = isUserListsLoading.value;
-      if (items.isEmpty && !loading) return const SizedBox.shrink();
+      if (items.isEmpty) return const SizedBox.shrink();
       return ReusableCarousel(
         data: items,
         title: filterType == 'NOVEL'
@@ -281,7 +262,6 @@ class MangaBakaService extends GetxController
             : 'Continue Reading',
         type: filterType == 'NOVEL' ? ItemType.novel : ItemType.manga,
         variant: DataVariant.anilist,
-        isLoading: items.isEmpty && loading,
       );
     });
   }
@@ -290,74 +270,13 @@ class MangaBakaService extends GetxController
   RxList<Widget> homeWidgets(BuildContext context) {
     return [
       Obx(() {
-        if (!isLoggedIn.value ||
-            !SectionRegistry.to.isEnabled(_homeScope, 'List Buttons')) {
-          return const SizedBox.shrink();
+        if (trendingManga.isEmpty &&
+            popularManga.isEmpty &&
+            trendingNovels.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
         }
-        trendingManga.length;
-        trendingNovels.length;
-        final mangaItems =
-            mangaList.where((e) => (e.type ?? '').toUpperCase() != 'NOVEL').toList();
-        final novelItems =
-            mangaList.where((e) => (e.type ?? '').toUpperCase() == 'NOVEL').toList();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 15),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isDesktop = constraints.maxWidth > 600;
-              final buttonHeight = !isDesktop ? 70.0 : 90.0;
-              final itemWidth = isDesktop
-                  ? math.min(300.0, (constraints.maxWidth - 15) / 2)
-                  : (constraints.maxWidth / 2) - 20;
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ImageButton(
-                    width: itemWidth,
-                    height: buttonHeight,
-                    tagIcon: Icons.menu_book_outlined,
-                    subText: '${mangaItems.length} items',
-                    buttonText: context.l10n.mangaList,
-                    backgroundImage: trendingManga
-                            .firstWhereOrNull(
-                                (e) => e.cover != null && e.cover!.isNotEmpty)
-                            ?.cover ??
-                        '',
-                    borderRadius: 16.multiplyRadius(),
-                    onPressed: () {
-                      navigate(() => AnilistMangaList(
-                            title: context.l10n.manga,
-                            data: mangaItems,
-                          ));
-                    },
-                  ),
-                  const SizedBox(width: 15),
-                  ImageButton(
-                    width: itemWidth,
-                    height: buttonHeight,
-                    tagIcon: Icons.auto_stories_outlined,
-                    subText: '${novelItems.length} items',
-                    buttonText: 'NOVEL LIST',
-                    backgroundImage: trendingNovels
-                            .firstWhereOrNull(
-                                (e) => e.cover != null && e.cover!.isNotEmpty)
-                            ?.cover ??
-                        '',
-                    borderRadius: 16.multiplyRadius(),
-                    onPressed: () {
-                      navigate(() => AnilistMangaList(
-                            title: context.l10n.novel,
-                            data: novelItems,
-                          ));
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-        );
+        return Column(children: SectionRegistry.to.buildScope(_homeScope));
       }),
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_homeScope))),
     ].obs;
   }
 
@@ -367,14 +286,24 @@ class MangaBakaService extends GetxController
   @override
   RxList<Widget> mangaWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_mangaScope))),
+      Obx(() {
+        if (trendingManga.isEmpty && popularManga.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_mangaScope));
+      }),
     ].obs;
   }
 
   @override
   RxList<Widget> novelWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_novelScope))),
+      Obx(() {
+        if (trendingNovels.isEmpty && popularNovels.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_novelScope));
+      }),
     ].obs;
   }
 
@@ -382,7 +311,6 @@ class MangaBakaService extends GetxController
   Future<void> fetchHomePage() async {
     if (_fetching) return;
     _fetching = true;
-    isHomeLoading.value = true;
     try {
       final results = await Future.wait([
         api.searchSeries(
@@ -430,7 +358,6 @@ class MangaBakaService extends GetxController
       errorSnackBar('Failed to load MangaBaka feed');
     } finally {
       _fetching = false;
-      isHomeLoading.value = false;
     }
   }
 
@@ -521,23 +448,7 @@ class MangaBakaService extends GetxController
       errorSnackBar('MangaBaka login failed or was cancelled');
       return;
     }
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const PopScope(
-          canPop: false,
-          child: Center(child: AnymeXProgressIndicator()),
-        ),
-      );
-    }
-    try {
-      await autoLogin();
-    } finally {
-      if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
-    }
+    await autoLogin();
     if (isLoggedIn.value) {
       snackBar('Logged in to MangaBaka');
     }
@@ -564,19 +475,12 @@ class MangaBakaService extends GetxController
     }
   }
 
-  final RxBool isUserListsLoading = false.obs;
-
   Future<void> _fetchUserLibrary() async {
-    isUserListsLoading.value = true;
-    try {
-      final items = await api.fetchMyLibrary(
-        userName: profileData.value.name,
-        userAvatar: profileData.value.avatar,
-      );
-      mangaList.assignAll(items);
-    } finally {
-      isUserListsLoading.value = false;
-    }
+    final items = await api.fetchMyLibrary(
+      userName: profileData.value.name,
+      userAvatar: profileData.value.avatar,
+    );
+    mangaList.assignAll(items);
   }
 
   @override

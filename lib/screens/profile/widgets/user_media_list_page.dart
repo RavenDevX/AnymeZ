@@ -16,7 +16,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:anymex/widgets/common/cards/card_gate.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_badge.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 
 const _animeStandardOrder = [
@@ -601,10 +600,10 @@ class _UserMediaListPageState extends State<UserMediaListPage>
             ),
                         IconButton(
               onPressed: () => _showGenreFilter(context),
-              icon: AnymeXBadge(
-                visible: _selectedGenres.isNotEmpty,
-                label: '${_selectedGenres.length}',
-                offset: const Offset(-6, -6),
+              icon: Badge(
+                isLabelVisible: _selectedGenres.isNotEmpty,
+                label: AnymeXText('${_selectedGenres.length}',
+                    style: const TextStyle(fontSize: 9)),
                 child: const Icon(Iconsax.filter, size: 20),
               ),
               tooltip: context.l10n.filterGenres,

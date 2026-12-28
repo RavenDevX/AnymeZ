@@ -105,12 +105,10 @@ class _ExtensionScreenState extends State<ExtensionScreen>
                   icon: HugeIcons.strokeRoundedPlug01,
                   onTap: () => navigate(() => const SettingsAddons()),
                 ),
-                const SizedBox(width: 2),
                 HeaderActionButton(
                   icon: Icons.build_outlined,
                   onTap: () => navigate(() => const ExtensionTestPage()),
                 ),
-                const SizedBox(width: 2),
                 HeaderActionButton(
                   icon: HugeIcons.strokeRoundedGithub,
                   onTap: () => navigate(() => const SettingsExtensions()),
@@ -199,12 +197,10 @@ class _ExtensionScreenState extends State<ExtensionScreen>
                       icon: HugeIcons.strokeRoundedPlug01,
                       onTap: () => navigate(() => const SettingsAddons()),
                     ),
-                    const SizedBox(width: 2),
                     HeaderActionButton(
                       icon: Icons.build_outlined,
                       onTap: () => navigate(() => const ExtensionTestPage()),
                     ),
-                    const SizedBox(width: 2),
                     HeaderActionButton(
                       icon: HugeIcons.strokeRoundedGithub,
                       onTap: () => navigate(() => const SettingsExtensions()),

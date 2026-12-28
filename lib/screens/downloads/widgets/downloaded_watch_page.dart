@@ -1,8 +1,5 @@
 import 'dart:async';
-
 import 'package:anymex/screens/downloads/controller/download_controller.dart';
-import 'package:anymex/services/navigation/app_nav_history.dart';
-import 'package:anymex/services/player/mini_player_service.dart';
 import 'package:anymex/screens/downloads/model/download_models.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/database/data_keys/keys.dart';
@@ -25,6 +22,8 @@ import 'package:anymex/screens/anime/watch/controls/widgets/sync_subs_popup.dart
 import 'package:anymex/screens/anime/watch/controls/widgets/tracks_popup.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/player_settings_pane.dart';
 import 'package:anymex/services/cast/widgets/cast_device_dialog.dart';
+import 'package:anymex/services/navigation/app_nav_history.dart';
+import 'package:anymex/services/player/mini_player_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -84,15 +83,24 @@ class _DownloadedWatchPageState extends State<DownloadedWatchPage> {
   List<Episode> get _episodeList => widget.allEpisodes.map((e) {
         final ep = e.episode;
         ep.link = e.filePath;
-        ep.videoTracks = [
-          hive.Video(
-            url: e.filePath,
-            quality: 'Offline',
-            originalUrl: e.filePath,
-            subtitles: e.subtitles,
-            audios: e.audios,
-          )
-        ];
+        if (e.subtitles != null) {
+          ep.videoTracks = [
+            hive.Video(
+              url: e.filePath,
+              quality: 'Offline',
+              originalUrl: e.filePath,
+              subtitles: e.subtitles,
+            )
+          ];
+        } else {
+          ep.videoTracks = [
+            hive.Video(
+              url: e.filePath,
+              quality: 'Offline',
+              originalUrl: e.filePath,
+            )
+          ];
+        }
         return ep;
       }).toList();
 
@@ -112,6 +120,7 @@ class _DownloadedWatchPageState extends State<DownloadedWatchPage> {
     } else {
       miniPlayer.prepareForNewPlayback();
       final savedTs = epMeta.episode.timeStampInMilliseconds ?? 0;
+
       _controller = Get.put(PlayerController.offline(
         folderName: widget.summary.title,
         itemName: widget.summary.folderName,

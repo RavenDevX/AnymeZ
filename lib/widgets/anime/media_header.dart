@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/controllers/services/anilist/anilist_data.dart';
 import 'package:anymex/services/local_library/local_library_paths.dart';
-import 'package:anymex/services/navigation/app_nav_history.dart';
 import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/data_keys/keys.dart';
@@ -11,6 +10,7 @@ import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/screens/anime/studio_details_page.dart';
 import 'package:anymex/screens/settings/sub_settings/settings_ui_details.dart';
 import 'package:anymex/utils/function.dart';
+import 'package:anymex/services/navigation/app_nav_history.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anime/visuals/visuals_popup.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_border.dart';
@@ -363,16 +363,12 @@ class MediaHeader extends StatelessWidget {
                                 creator = authorStaff?.name;
                               }
 
-                              final studioName = creator?.trim();
-                              final hasStudio = studioName != null &&
-                                  studioName.isNotEmpty &&
-                                  studioName.toLowerCase() != 'unknown';
-                              final canOpenStudio = isAnime && hasStudio;
+                              final studioName = creator;
+                              final canOpenStudio = isAnime &&
+                                  studioName != null &&
+                                  studioName != 'Unknown';
 
-                              final trimmedStatus = status.trim();
-                              final hasStatus = trimmedStatus.isNotEmpty &&
-                                  trimmedStatus.toLowerCase() != 'unknown';
-                              final statusLower = trimmedStatus.toLowerCase();
+                              final statusLower = status.toLowerCase();
                               final Color statusDotColor;
                               if (statusLower.contains('cancel') ||
                                   statusLower.contains('hiatus')) {
@@ -383,41 +379,38 @@ class MediaHeader extends StatelessWidget {
                               } else {
                                 statusDotColor = colors.secondary;
                               }
-                              final statusLabel = hasStatus
-                                  ? (trimmedStatus[0].toUpperCase() +
-                                      trimmedStatus.substring(1).toLowerCase())
-                                  : '';
+                              final statusLabel = status.isNotEmpty
+                                  ? (status[0].toUpperCase() +
+                                      status.substring(1).toLowerCase())
+                                  : 'Unknown';
 
                               final pills = <Widget>[
-                                if (hasStudio)
-                                  _buildMetaPill(
-                                    context,
-                                    studioName,
-                                    icon: isAnime
-                                        ? Icons.movie_creation_outlined
-                                        : Icons.brush_outlined,
-                                    onTap: canOpenStudio
-                                        ? () async {
-                                            final studioId = await AnilistData
-                                                .fetchStudioIdByName(
-                                                    studioName);
-                                            if (studioId != null &&
-                                                context.mounted) {
-                                              showStudioDetailsSheet(
-                                                context,
-                                                studioId,
-                                                studioName,
-                                              );
-                                            }
+                                _buildMetaPill(
+                                  context,
+                                  studioName ?? 'Unknown',
+                                  icon: isAnime
+                                      ? Icons.movie_creation_outlined
+                                      : Icons.brush_outlined,
+                                  onTap: canOpenStudio
+                                      ? () async {
+                                          final studioId = await AnilistData
+                                              .fetchStudioIdByName(studioName);
+                                          if (studioId != null &&
+                                              context.mounted) {
+                                            showStudioDetailsSheet(
+                                              context,
+                                              studioId,
+                                              studioName,
+                                            );
                                           }
-                                        : null,
-                                  ),
-                                if (hasStatus)
-                                  _buildMetaPill(
-                                    context,
-                                    statusLabel,
-                                    dotColor: statusDotColor,
-                                  ),
+                                        }
+                                      : null,
+                                ),
+                                _buildMetaPill(
+                                  context,
+                                  statusLabel,
+                                  dotColor: statusDotColor,
+                                ),
                               ];
 
                               if (isDesktop) {
@@ -648,8 +641,6 @@ class MediaHeaderTopBar extends StatelessWidget {
     final isDesktop = MediaQuery.sizeOf(context).width > 700;
     final title = data?.displayTitle ?? data?.title ?? '';
     final navHistory = AppNavHistory.instance;
-    final showInlineNavButtons =
-        !(AnymeXTitleBar.isSupported && !Platform.isMacOS);
 
     Widget buildNavPill({
       required IconData icon,
@@ -683,6 +674,9 @@ class MediaHeaderTopBar extends StatelessWidget {
         ),
       );
     }
+
+    final showInlineNavButtons =
+        !(AnymeXTitleBar.isSupported && !Platform.isMacOS);
 
     Widget buildInlineNavButtons() {
       return Row(

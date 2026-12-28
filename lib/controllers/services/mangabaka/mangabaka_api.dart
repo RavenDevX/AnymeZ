@@ -298,7 +298,7 @@ class MangaBakaApi {
     do {
       final json = await _request(
         'GET',
-        nextUrl ?? '/v2/my/library',
+        nextUrl ?? '/v1/my/library',
         queryParameters: nextUrl == null
             ? {
                 'limit': limit,

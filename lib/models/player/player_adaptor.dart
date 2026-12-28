@@ -167,6 +167,8 @@ class PlayerSettings {
       hardwareDecoder: _readHardwareDecoder(),
       preferredSubtitleLanguage: PlayerSettingsKeys.preferredSubtitleLanguage
           .get<String>(defaults.preferredSubtitleLanguage),
+      autoSubtitleByAudio: PlayerSettingsKeys.autoSubtitleByAudio
+          .get<bool>(defaults.autoSubtitleByAudio),
       videoOutput: PlayerSettingsKeys.videoOutput
           .get<String>(defaults.videoOutput),
       audioOutput: PlayerSettingsKeys.audioOutput
@@ -181,8 +183,6 @@ class PlayerSettings {
           .get<bool>(defaults.relativeHoldSpeed),
       pauseOnPaneOpen: PlayerSettingsKeys.pauseOnPaneOpen
           .get<bool>(defaults.pauseOnPaneOpen),
-      autoSubtitleByAudio: PlayerSettingsKeys.autoSubtitleByAudio
-          .get<bool>(defaults.autoSubtitleByAudio),
     );
   }
 }

@@ -5,7 +5,6 @@ import 'package:anymex/controllers/theme.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_header.dart';
 import 'package:flutter/gestures.dart';
-import 'package:anymex/widgets/common/seasonal_effects_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
@@ -265,9 +264,6 @@ class AnymeXScaffold extends StatelessWidget {
                   end: end,
                 ),
               ),
-            const Positioned.fill(
-              child: SeasonalEffectsOverlay(),
-            ),
             themedCh,
           ],
         );
@@ -351,6 +347,8 @@ class AnymeXScaffold extends StatelessWidget {
     );
 
     if (!isDark && !hasCustomBg) {
+      // assets/images/bg_glass.png is a dark texture; invert it for light mode
+      // so dark text and section headers stay readable.
       bgLayer = ColorFiltered(
         colorFilter: const ColorFilter.matrix(<double>[
           -1, 0, 0, 0, 255,
@@ -372,9 +370,7 @@ class AnymeXScaffold extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   bgLayer,
-                  if (!isDark &&
-                      !hasCustomBg &&
-                      !settingsController.retainOriginalColor)
+                  if (!isDark && !hasCustomBg && !settingsController.retainOriginalColor)
                     ColoredBox(
                       color: theme.primary.withValues(alpha: 0.14),
                     ),
@@ -389,9 +385,6 @@ class AnymeXScaffold extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          const Positioned.fill(
-            child: SeasonalEffectsOverlay(),
           ),
           child,
         ],

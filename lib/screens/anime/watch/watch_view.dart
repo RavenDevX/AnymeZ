@@ -66,7 +66,6 @@ class WatchScreen extends StatefulWidget {
   final anymex.Media anilistData;
   final List<model.Video> episodeTracks;
   final bool shouldTrack;
-  final ActiveServerStream? activeServerStream;
   final PlayerController? existingController;
   const WatchScreen({
     super.key,
@@ -76,7 +75,6 @@ class WatchScreen extends StatefulWidget {
     required this.anilistData,
     required this.episodeTracks,
     this.shouldTrack = true,
-    this.activeServerStream,
     this.existingController,
   });
 
@@ -111,8 +109,7 @@ class _WatchScreenState extends State<WatchScreen> {
           widget.episodeList,
           widget.anilistData,
           widget.episodeTracks,
-          shouldTrack: widget.shouldTrack,
-          activeServerStream: widget.activeServerStream));
+          shouldTrack: widget.shouldTrack));
     }
     miniPlayer.attach(
       controller: controller,
@@ -123,7 +120,6 @@ class _WatchScreenState extends State<WatchScreen> {
         anilistData: c.anilistData,
         episodeTracks: c.episodeTracks,
         shouldTrack: widget.shouldTrack,
-        activeServerStream: widget.activeServerStream,
         existingController: c,
       ),
     );

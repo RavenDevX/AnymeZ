@@ -65,12 +65,6 @@ class NavBarStyleSelector extends StatelessWidget {
       label: Get.context!.l10n.libraryLabel,
       onTap: (_) {},
     ),
-    NavItem(
-      selectedIcon: Icons.search_rounded,
-      unselectedIcon: Icons.search_outlined,
-      label: Get.context!.l10n.navSearch,
-      onTap: (_) {},
-    ),
   ];
 
   @override

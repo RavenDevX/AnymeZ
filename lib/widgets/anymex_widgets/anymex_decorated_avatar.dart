@@ -35,7 +35,6 @@ class AnymeXDecoratedAvatar extends StatelessWidget {
     final iconSize = size <= 28 ? 14.0 : 18.0;
     final decoTrimmed = decorationUrl?.trim() ?? '';
     final hasDecoration = decoTrimmed.isNotEmpty && decoTrimmed != 'null';
-    final hasAvatar = avatarUrl?.trim().isNotEmpty ?? false;
     final isCircle = shape == BoxShape.circle && borderRadius == null;
 
     Widget avatarCore = AnymeXContainer(
@@ -54,14 +53,8 @@ class AnymeXDecoratedAvatar extends StatelessWidget {
         // When a frame is equipped the frame itself is the border —
         // painting our own 1px ring + bg underneath is what peeked
         // through as a "second border".
-        // Avatars are also painted on a transparent background: AniList
-        // (and other providers) allow PNGs with transparent regions, and
-        // filling the container with `surfaceContainer` showed through as
-        // a grey background instead of transparency. Only fall back to the
-        // theme surface when there's no image to show (placeholder icon).
-        color: (hasDecoration || hasAvatar)
-            ? Colors.transparent
-            : colorScheme.surfaceContainer,
+        color:
+            hasDecoration ? Colors.transparent : colorScheme.surfaceContainer,
         border: customBorder ??
             (hasDecoration
                 ? null
@@ -69,10 +62,7 @@ class AnymeXDecoratedAvatar extends StatelessWidget {
                     color: colorScheme.outline.opaque(0.1, iReallyMeanIt: true),
                     width: 1,
                   )),
-        // Shadows are painted as a filled shape behind the decoration. With
-        // no background colour they'd show through transparent avatar PNGs
-        // as a dark tint, so only draw them behind the placeholder icon.
-        boxShadow: (!hasDecoration && !hasAvatar && size > 28)
+        boxShadow: (!hasDecoration && size > 28)
             ? [
                 BoxShadow(
                   color: colorScheme.shadow.opaque(0.08, iReallyMeanIt: true),
@@ -84,7 +74,7 @@ class AnymeXDecoratedAvatar extends StatelessWidget {
       ),
       child: isCircle
           ? ClipOval(
-              child: hasAvatar
+              child: avatarUrl?.isNotEmpty == true
                   ? AnymeXImage(
                       imageUrl: avatarUrl!,
                       fit: BoxFit.cover,
@@ -98,7 +88,7 @@ class AnymeXDecoratedAvatar extends StatelessWidget {
             )
           : ClipRRect(
               borderRadius: borderRadius ?? BorderRadius.circular(12),
-              child: hasAvatar
+              child: avatarUrl?.isNotEmpty == true
                   ? AnymeXImage(
                       imageUrl: avatarUrl!,
                       fit: BoxFit.cover,
@@ -239,7 +229,8 @@ class _CommentumAvatarState extends State<CommentumAvatar> {
         final raw = profile?['avatar_decoration']?.toString() ?? '';
         _decoration = (raw.isEmpty || raw == 'null') ? null : raw;
       });
-    } catch (_) {}
+    } catch (_) {
+    }
   }
 
   @override

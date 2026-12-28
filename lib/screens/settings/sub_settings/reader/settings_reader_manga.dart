@@ -4,7 +4,6 @@ import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_section_builder.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tile.dart';
-import 'package:anymex/widgets/common/media_entry_tiles/media_entry_tile_themes.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/non_widgets/reusable_checkmark.dart';
 import 'package:flutter/material.dart';
@@ -131,9 +130,10 @@ class _SettingsReaderMangaState extends State<SettingsReaderManga> {
   void _showChapterStyleDialog() {
     showSelectionDialog<String>(
       title: context.l10n.chapterTileStyle,
-      items: MediaEntryTileTheme.values.map((t) => t.name).toList(),
+      items: const ['compact', 'detailed'],
       selectedItem: settings.chapterStyleRx,
-      getTitle: (value) => MediaEntryTileTheme.fromId(value).displayName,
+      getTitle: (value) =>
+          value == 'compact' ? 'Compact' : 'Detailed (Classic)',
       onItemSelected: (value) {
         setState(() {
           settings.chapterStyle = value;
@@ -258,8 +258,9 @@ class _SettingsReaderMangaState extends State<SettingsReaderManga> {
                     () => AnymeXTile(
                       icon: Icons.list_alt_rounded,
                       title: context.l10n.chapterTileStyle,
-                      subtitle: MediaEntryTileTheme.fromId(settings.chapterStyle)
-                          .displayName,
+                      subtitle: settings.chapterStyle == 'compact'
+                          ? 'Compact'
+                          : 'Detailed (Classic)',
                       onTap: _showChapterStyleDialog,
                     ),
                   ),

@@ -1,4 +1,3 @@
-import 'package:anymex/database/comments/model/commentum_role.dart';
 import 'package:anymex/database/comments/model/discord_badge.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_container.dart';
@@ -174,7 +173,7 @@ class DiscordBadgesRow extends StatelessWidget {
 
     if (badges != null && badges!.isNotEmpty) {
       displayBadges.addAll(badges!);
-    } else if (role.hasModRole) {
+    } else if (role != null && role != 'user') {
       final roleBadge = DiscordBadge.getRoleBadge(role);
       if (roleBadge != null) {
         displayBadges.add(roleBadge);

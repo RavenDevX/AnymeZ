@@ -21,8 +21,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
-import 'package:anymex/widgets/common/tile_icon_shapes.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 
 class CommentsRepliesSheet extends StatefulWidget {
   final Comment rootComment;
@@ -78,10 +76,7 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
   void dispose() {
     _scrollController.dispose();
     _sheetFocusNode.dispose();
-    final controller = widget.controller;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.clearReplyTarget();
-    });
+    widget.controller.clearReplyTarget();
     super.dispose();
   }
 
@@ -181,7 +176,9 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
     final isDownvoted = comment.userVote == -1;
     final isSpoiler = comment.tag.toLowerCase().contains('spoiler');
 
-    final hasRole = comment.userRole.hasModRole;
+    final hasRole = comment.userRole != null &&
+        comment.userRole != 'user' &&
+        comment.userRole!.isNotEmpty;
 
     final showParentBreadcrumb = isNestedSubReply &&
         parentComment != null &&
@@ -293,7 +290,9 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
                                     : FontStyle.normal,
                                 color: parentComment.deleted
                                     ? colorScheme.onSurfaceVariant.opaque(0.6)
-                                    : (parentComment.userRole.hasModRole
+                                    : (parentComment.userRole != null &&
+                                            parentComment.userRole != 'user' &&
+                                            parentComment.userRole!.isNotEmpty
                                         ? _getRoleColor(parentComment.userRole!)
                                         : colorScheme.primary),
                                 maxLines: 1,
@@ -532,77 +531,37 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
         children: [
                 // Top Drag Handle & Title Bar
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                   child: Column(
                     children: [
                       Center(
                         child: AnymeXContainer(
-                          width: 40,
+                          width: 36,
                           height: 4,
-                          color: colorScheme.outlineVariant.opaque(0.45),
+                          color: colorScheme.outlineVariant.opaque(0.4),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Row(
                         children: [
-                          M3EShapeContainer(
-                            kind: getAppAccentShapeKind(),
-                            width: 44,
-                            height: 44,
-                            color: colorScheme.primaryContainer,
-                            child: Center(
-                              child: Icon(
-                                Icons.forum_rounded,
-                                size: 21,
-                                color: colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Obx(() {
-                              final currentParent = controller
-                                      .findCommentById(widget.rootComment.id) ??
-                                  widget.rootComment;
-                              final count = _countReplies(currentParent);
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AnymeXText(
-                                    context.l10n.replies(count),
-                                    size: 19,
-                                    variant: TextVariant.bold,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                  const SizedBox(height: 1),
-                                  AnymeXText(
-                                    currentParent.username,
-                                    size: 12,
-                                    color: colorScheme.onSurfaceVariant,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              );
-                            }),
-                          ),
-                          Material(
-                            color: colorScheme.surfaceContainerHighest,
-                            shape: const CircleBorder(),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () => Navigator.pop(context),
-                              child: SizedBox(
-                                width: 38,
-                                height: 38,
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 19,
-                                  color: colorScheme.onSurface,
-                                ),
-                              ),
-                            ),
+                          Obx(() {
+                            final currentParent = controller
+                                    .findCommentById(widget.rootComment.id) ??
+                                widget.rootComment;
+                            final count = _countReplies(currentParent);
+                            return AnymeXText(
+                              context.l10n.replies(count),
+                              size: 16,
+                              variant: TextVariant.bold,
+                              color: colorScheme.onSurface,
+                              maxLines: null,
+                            );
+                          }),
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 20),
+                            onPressed: () => Navigator.pop(context),
                           ),
                         ],
                       ),
@@ -627,12 +586,13 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
                       children: [
                         // Pinned Original Comment Header Card
                         AnymeXContainer(
-                          padding: const EdgeInsets.all(14),
-                          color: colorScheme.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(20),
+                          padding: const EdgeInsets.all(12),
+                          color: colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: colorScheme.outlineVariant
-                                .withValues(alpha: 0.25),
+                                .withValues(alpha: 0.15),
                             width: 1,
                           ),
                           child: Column(
@@ -648,9 +608,12 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
                                   const SizedBox(width: 5),
                                   AnymeXText(
                                     context.l10n.originalComment,
-                                    size: 10.5,
-                                    variant: TextVariant.bold,
+                                    size: 10,
                                     color: colorScheme.primary,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.5,
+                                    ),
                                     maxLines: null,
                                   ),
                                 ],
@@ -729,19 +692,21 @@ class _CommentsRepliesSheetState extends State<CommentsRepliesSheet> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(16),
+                          color: colorScheme.surfaceContainerHighest
+                              .opaque(0.2, iReallyMeanIt: true),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: colorScheme.outlineVariant
-                                .opaque(0.25, iReallyMeanIt: true),
+                            color: colorScheme.onSurface
+                                .opaque(0.08, iReallyMeanIt: true),
                             width: 1,
                           ),
                         ),
                         child: AnymeXText(
                           context.l10n.youNeedToBeLoggedIn2,
-                          size: 13,
-                          variant: TextVariant.semiBold,
-                          color: colorScheme.onSurfaceVariant,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
                           maxLines: null,
                         ),
                       );

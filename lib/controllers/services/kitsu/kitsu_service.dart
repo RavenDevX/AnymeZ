@@ -1,23 +1,16 @@
-import 'dart:math' as math;
-
 import 'package:anymex/controllers/service_handler/params.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
-import 'package:anymex/controllers/settings/methods.dart';
 import 'package:anymex/controllers/services/kitsu/kitsu_api.dart';
 import 'package:anymex/controllers/services/kitsu/kitsu_auth.dart';
 import 'package:anymex/controllers/services/section_registry.dart';
 import 'package:anymex/controllers/services/widgets/widgets_builders.dart';
-import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/models/Anilist/anilist_media_user.dart';
 import 'package:anymex/models/Anilist/anilist_profile.dart';
 import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/models/Service/base_service.dart';
 import 'package:anymex/models/Service/online_service.dart';
-import 'package:anymex/screens/library/online/anime_list.dart';
-import 'package:anymex/screens/library/online/manga_list.dart';
 import 'package:anymex/utils/extension_utils.dart';
 import 'package:anymex/utils/function.dart';
-import 'package:anymex/widgets/anymex_widgets/anymex_image_button.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_progress.dart';
 import 'package:anymex/widgets/common/reusable_carousel.dart';
 import 'package:anymex/widgets/non_widgets/snackbar.dart';
@@ -27,14 +20,6 @@ import 'package:get/get.dart';
 
 class KitsuService extends GetxController
     implements BaseService, OnlineService {
-  @override
-  ListCapabilities get listCapabilities => const ListCapabilities(
-        progress: true,
-        score: true,
-        isPrivate: true,
-        repeat: true,
-        notes: true,
-      );
   final auth = KitsuAuth();
   late final KitsuApi api = KitsuApi(auth);
 
@@ -97,20 +82,18 @@ class KitsuService extends GetxController
     autoLogin();
   }
 
-  final RxBool isHomeLoading = false.obs;
-
   Widget _buildMediaSection(
     String title,
     RxList<Media> list, {
     ItemType type = ItemType.anime,
   }) {
     return Obx(() {
+      if (list.isEmpty) return const SizedBox.shrink();
       return buildSection(
         title,
         list,
         type: type,
         variant: DataVariant.regular,
-        isLoading: list.isEmpty && isHomeLoading.value,
       );
     });
   }
@@ -129,8 +112,7 @@ class KitsuService extends GetxController
         }
         return true;
       }).toList();
-      final loading = isUserListsLoading.value;
-      if (items.isEmpty && !loading) return const SizedBox.shrink();
+      if (items.isEmpty) return const SizedBox.shrink();
       final title = switch (type) {
         ItemType.anime => 'Continue Watching',
         ItemType.novel => 'Continue Reading (Novel)',
@@ -141,7 +123,6 @@ class KitsuService extends GetxController
         title: title,
         type: type,
         variant: DataVariant.anilist,
-        isLoading: items.isEmpty && loading,
       );
     });
   }
@@ -149,12 +130,6 @@ class KitsuService extends GetxController
   void _registerSections() {
     final registry = SectionRegistry.to;
 
-    registry.register(
-      scope: _homeScope,
-      id: 'List Buttons',
-      title: 'List Buttons',
-      builder: () => const SizedBox.shrink(),
-    );
     registry.register(
       scope: _homeScope,
       id: 'Continue Watching',
@@ -342,119 +317,47 @@ class KitsuService extends GetxController
   RxList<Widget> homeWidgets(BuildContext context) {
     return [
       Obx(() {
-        if (!isLoggedIn.value ||
-            !SectionRegistry.to.isEnabled(_homeScope, 'List Buttons')) {
-          return const SizedBox.shrink();
+        if (trendingAnime.isEmpty && trendingManga.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
         }
-        trendingAnime.length;
-        trendingManga.length;
-        popularNovels.length;
-        animeList.length;
-        final mangaItems = mangaList
-            .where((e) => (e.type ?? '').toUpperCase() != 'NOVEL')
-            .toList();
-        final novelItems = mangaList
-            .where((e) => (e.type ?? '').toUpperCase() == 'NOVEL')
-            .toList();
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 15),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isDesktop = constraints.maxWidth > 600;
-              final buttonHeight = !isDesktop ? 70.0 : 90.0;
-              final itemWidth = isDesktop
-                  ? math.min(240.0, (constraints.maxWidth - 46) / 3)
-                  : (constraints.maxWidth / 2) - 20;
-              return Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 15,
-                runSpacing: 10,
-                children: [
-                  ImageButton(
-                    width: itemWidth,
-                    height: buttonHeight,
-                    tagIcon: Icons.movie_filter_outlined,
-                    subText: '${animeList.length} items',
-                    buttonText: context.l10n.animeList,
-                    backgroundImage: trendingAnime
-                            .firstWhereOrNull(
-                                (e) => e.cover != null && e.cover!.isNotEmpty)
-                            ?.cover ??
-                        '',
-                    borderRadius: 16.multiplyRadius(),
-                    onPressed: () {
-                      navigate(() => AnimeList(
-                            title: context.l10n.anime,
-                            data: animeList.toList(),
-                          ));
-                    },
-                  ),
-                  ImageButton(
-                    width: itemWidth,
-                    height: buttonHeight,
-                    tagIcon: Icons.menu_book_outlined,
-                    subText: '${mangaItems.length} items',
-                    buttonText: context.l10n.mangaList,
-                    backgroundImage: trendingManga
-                            .firstWhereOrNull(
-                                (e) => e.cover != null && e.cover!.isNotEmpty)
-                            ?.cover ??
-                        '',
-                    borderRadius: 16.multiplyRadius(),
-                    onPressed: () {
-                      navigate(() => AnilistMangaList(
-                            title: context.l10n.manga,
-                            data: mangaItems,
-                          ));
-                    },
-                  ),
-                  ImageButton(
-                    width: isDesktop ? itemWidth : itemWidth * 2 + 15,
-                    height: buttonHeight,
-                    tagIcon: Icons.auto_stories_outlined,
-                    subText: '${novelItems.length} items',
-                    buttonText: 'NOVEL LIST',
-                    backgroundImage: popularNovels
-                            .firstWhereOrNull(
-                                (e) => e.cover != null && e.cover!.isNotEmpty)
-                            ?.cover ??
-                        '',
-                    borderRadius: 16.multiplyRadius(),
-                    onPressed: () {
-                      navigate(() => AnilistMangaList(
-                            title: context.l10n.novel,
-                            data: novelItems,
-                          ));
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-        );
+        return Column(children: SectionRegistry.to.buildScope(_homeScope));
       }),
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_homeScope))),
     ].obs;
   }
 
   @override
   RxList<Widget> animeWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_animeScope))),
+      Obx(() {
+        if (trendingAnime.isEmpty && popularAnime.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_animeScope));
+      }),
     ].obs;
   }
 
   @override
   RxList<Widget> mangaWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_mangaScope))),
+      Obx(() {
+        if (trendingManga.isEmpty && popularManga.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_mangaScope));
+      }),
     ].obs;
   }
 
   @override
   RxList<Widget> novelWidgets(BuildContext context) {
     return [
-      Obx(() => Column(children: SectionRegistry.to.buildScope(_novelScope))),
+      Obx(() {
+        if (popularNovels.isEmpty && topRatedNovels.isEmpty) {
+          return const Center(child: AnymeXProgressIndicator());
+        }
+        return Column(children: SectionRegistry.to.buildScope(_novelScope));
+      }),
     ].obs;
   }
 
@@ -462,7 +365,6 @@ class KitsuService extends GetxController
   Future<void> fetchHomePage() async {
     if (_fetching) return;
     _fetching = true;
-    isHomeLoading.value = true;
     try {
       final results = await Future.wait([
         api.fetchTrending('anime', limit: 18),
@@ -513,7 +415,6 @@ class KitsuService extends GetxController
       errorSnackBar('Failed to load Kitsu feed');
     } finally {
       _fetching = false;
-      isHomeLoading.value = false;
     }
   }
 
@@ -580,23 +481,7 @@ class KitsuService extends GetxController
   Future<void> login(BuildContext context) async {
     final ok = await auth.showLoginSheet(context);
     if (!ok) return;
-    if (context.mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const PopScope(
-          canPop: false,
-          child: Center(child: AnymeXProgressIndicator()),
-        ),
-      );
-    }
-    try {
-      await autoLogin();
-    } finally {
-      if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
-    }
+    await autoLogin();
     if (isLoggedIn.value) {
       snackBar('Logged in to Kitsu');
     }
@@ -624,32 +509,25 @@ class KitsuService extends GetxController
     }
   }
 
-  final RxBool isUserListsLoading = false.obs;
-
   Future<void> _fetchUserLibraries() async {
     final userId = profileData.value.id ?? auth.userId;
     if (userId == null || userId.isEmpty) return;
-    isUserListsLoading.value = true;
-    try {
-      final results = await Future.wait([
-        api.fetchLibrary(
-          userId,
-          kind: 'anime',
-          userName: profileData.value.name,
-          userAvatar: profileData.value.avatar,
-        ),
-        api.fetchLibrary(
-          userId,
-          kind: 'manga',
-          userName: profileData.value.name,
-          userAvatar: profileData.value.avatar,
-        ),
-      ]);
-      animeList.assignAll(results[0]);
-      mangaList.assignAll(results[1]);
-    } finally {
-      isUserListsLoading.value = false;
-    }
+    final results = await Future.wait([
+      api.fetchLibrary(
+        userId,
+        kind: 'anime',
+        userName: profileData.value.name,
+        userAvatar: profileData.value.avatar,
+      ),
+      api.fetchLibrary(
+        userId,
+        kind: 'manga',
+        userName: profileData.value.name,
+        userAvatar: profileData.value.avatar,
+      ),
+    ]);
+    animeList.assignAll(results[0]);
+    mangaList.assignAll(results[1]);
   }
 
   @override
@@ -685,8 +563,6 @@ class KitsuService extends GetxController
         progress: params.progress,
         score: params.score,
         isPrivate: params.isPrivate,
-        repeat: params.repeat,
-        notes: params.notes,
       );
     } else {
       ok = await api.createLibraryEntry(
