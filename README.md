@@ -39,21 +39,17 @@ See the [Installation Guide](./INSTALLATION.md) for portable ZIP and installer s
 
 ## Windows Features
 
-Beyond upstream AnymeX tracking and reader features, this fork targets Windows x64 and adds:
+Beyond upstream AnymeX tracking and reader features, this build focuses on Windows x64 and adds:
 
-- In-player clip recorder (`[` and `]` to set IN and OUT markers) with lossless FFmpeg copy, burned-subtitle Share Mode, and `yt-dlp` section fallback
-- AnymeX Downloader backed by external `yt-dlp` for direct MKV/MP4 downloads, multi-audio preservation, separate/soft/hard subtitles, full-season range slider, a unified Downloads tab, and a floating progress pill
-- Local downloaded media hub with cover and metadata matching, search, sorting, and a Fix Match dialog
-- Video shader options including Anime4K Ultra, a bilateral denoise pre-pass, and D3D11-compatible upscalers (`ArtCNN`, `CuNNy`, `FSRCNNX`, `RAVU`, `KrigBilateral`, and `SSimDownscaler`)
+- Local media library hub with metadata matching, search, sorting, and manual cover selection
 - Offline-first AniList and MyAnimeList sync queue with automatic retry and conflict checks
-- 30-second background next-episode preloader
-- Desktop mini-player (PiP) when leaving the player screen
+- Video shader options including Anime4K Ultra, a bilateral denoise pre-pass, and D3D11-compatible upscalers (`ArtCNN`, `CuNNy`, `FSRCNNX`, `RAVU`, `KrigBilateral`, and `SSimDownscaler`)
+- Subtitle handling improvements including UTF-8/Latin-1/WebVTT normalization, English-first track ranking, and automatic subtitle toggle by audio language
+- Desktop mini-player (PiP) when leaving the playback screen
 - Browser-style Back/Forward navigation history, mouse side-button navigation, and a pinned sidebar Settings button
-- Header-aware subtitle fetching, UTF-8/Latin-1/WebVTT normalization, English-first track ranking, and automatic subtitle on/off policy by audio language
-- In-player provider switcher that keeps playback position and auto-scrolls the Episodes drawer and Watch tab
-- Watch tab jump controls (Go to Top, Go to EP modal, Go to Bottom)
-- Global default and backup server preferences with one-shot automatic fallback on stream open errors
+- Quick list navigation controls (auto-scroll to active item, Go to Top, jump-to-entry modal, and Go to Bottom)
 - Light, OLED, and Liquid Mode fixes, faithful custom and monochrome colors, and a 50% to 150% theme brightness slider
+- Windows-focused update checker pointing to this repository, plus an updated About page crediting RyanYuuki and the upstream AnymeX team
 
 ## Documentation
 
