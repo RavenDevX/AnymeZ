@@ -10,6 +10,10 @@
 
 # AnymeZ: Windows Tracking Client
 
+> [!WARNING]
+> **Status: Still bugged — not workable yet.**
+> This build currently has known bugs and is not ready for daily use. Fixes are still in progress and awaiting verification.
+
 **AnymeZ** is a Windows-focused fork of [AnymeX](https://github.com/RyanYuuki/AnymeX) built with Flutter. It tracks anime, manga, and novels through [AniList](https://anilist.co/) and [MyAnimeList](https://myanimelist.net/), and tracks movies and TV shows through [Simkl](https://simkl.com/) and [Trakt](https://trakt.tv/).
 
 > [!IMPORTANT]
