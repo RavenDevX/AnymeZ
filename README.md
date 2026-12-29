@@ -12,7 +12,7 @@
 
 > [!NOTE]
 > **Status: Beta — now working (with some known issues).**
-> The app is now working on Windows x64, though some bugs and rough edges still exist. Please report bugs via [Telegram](https://t.me/c/5836852566/1) or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose).
+> The app is now working on Windows x64, though some bugs and rough edges still exist. Please report bugs via [Telegram](https://t.me/AnymeZ/1) or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose).
 
 **AnymeZ** is a Windows-focused fork of [AnymeX](https://github.com/RyanYuuki/AnymeX) built with Flutter. It tracks anime, manga, and novels through [AniList](https://anilist.co/) and [MyAnimeList](https://myanimelist.net/), and tracks movies and TV shows through [Simkl](https://simkl.com/) and [Trakt](https://trakt.tv/).
 
@@ -43,24 +43,29 @@ See the [Installation Guide](./INSTALLATION.md) for portable ZIP and installer s
 
 ## Windows Features
 
-Beyond upstream AnymeX tracking and reader features, this build focuses on Windows x64 and adds:
+Based on upstream AnymeX `v3.2.4`, AnymeZ focuses on Windows x64 and adds:
 
-- Local media library hub with metadata matching, search, sorting, and manual cover selection
+- Windows installer (`inno_bundle` / Inno Setup) with **dual uninstallers** (standard uninstall keeps data, **Full Clean** uninstall removes app + user data) and dedicated `Documents\AnymeZ\` storage
+- Dedicated `anymez.exe` binary, Windows-focused update checker pointing to `RavenDevX/AnymeZ`, and an updated About page crediting RyanYuuki and the upstream AnymeX team
+- Local media library hub with automatic metadata/cover matching, live search, sorting, and manual cover/series linking (`Fix Match`)
 - Offline-first AniList and MyAnimeList sync queue with automatic retry and conflict checks
+- Guest MyAnimeList browsing fallback via Tenrai when `MAL_CLIENT_ID` is not set
 - Video shader options including Anime4K Ultra, a bilateral denoise pre-pass, and D3D11-compatible upscalers (`ArtCNN`, `CuNNy`, `FSRCNNX`, `RAVU`, `KrigBilateral`, and `SSimDownscaler`)
-- Subtitle handling improvements including UTF-8/Latin-1/WebVTT normalization, English-first track ranking, and automatic subtitle toggle by audio language
-- Desktop mini-player (PiP) when leaving the playback screen
+- Unobstructed live preview when adjusting Color & Shaders (dark overlay scrim removed and controls auto-hidden while open)
+- Subtitle handling improvements including header-aware fetching, UTF-8/Latin-1/WebVTT normalization, English-first track ranking, and automatic subtitle toggle by audio language
+- 30-second background next-episode preloader and desktop mini-player (PiP) when leaving playback
 - Browser-style Back/Forward navigation history, mouse side-button navigation, and a pinned sidebar Settings button
-- Quick list navigation controls (auto-scroll to active item, Go to Top, jump-to-entry modal, and Go to Bottom)
+- Quick list navigation controls (auto-scroll to active item, Go to Top, jump-to-entry modal, Go to Bottom, and Episode Range defaulting to **All**)
 - Light, OLED, and Liquid Mode fixes, faithful custom and monochrome colors, and a 50% to 150% theme brightness slider
-- Windows-focused update checker pointing to this repository, plus an updated About page crediting RyanYuuki and the upstream AnymeX team
+- Desktop runtime fixes (automatic extension bridge initialization, saved Aniyomi repo hydration, and Downloads sidebar icon contrast)
+- Redesigned desktop **About** and **Donate & Support** pages with centered layout, offline avatar fallback, and clear upstream attribution
 
 ## Documentation
 
 - [Installation Guide](./INSTALLATION.md) for Windows setup and requirements
 - [Development Guide](./DEVELOPMENT.md) for building from source and running the Windows GitHub Actions workflow
 - [Terms of Service and Privacy Statement](./TOS.md)
-- **Bug Reports:** [Telegram](https://t.me/c/5836852566/1) *(private group link — members only)* or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose)
+- **Bug Reports & Updates:** [Telegram](https://t.me/AnymeZ/1) or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose)
 
 ## Visitors
 

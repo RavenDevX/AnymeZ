@@ -9,7 +9,7 @@ Get the latest beta build from [GitHub Releases](https://github.com/RavenDevX/An
 | Package | When to use it |
 | --- | --- |
 | **Windows Portable (ZIP)** | Extract anywhere and run without installing. Keep all DLLs and subfolders (`data\`, `bin\`, `yt-dlp\`, `Shaders\` if included) together. |
-| **Windows Installer (`.exe`)** | Standard setup wizard that installs AnymeZ and creates shortcuts. |
+| **Windows Installer (`.exe`)** | Standard setup wizard that installs AnymeZ, creates shortcuts, and includes both standard uninstall (keeps data) and **Uninstall AnymeZ (Full Clean)** (removes app and user data). |
 
 ## Quick start (portable ZIP)
 
@@ -25,7 +25,7 @@ Get the latest beta build from [GitHub Releases](https://github.com/RavenDevX/An
 
 ## Local data
 
-AnymeZ stores settings, tracking tokens, history, and optional local files inside your Windows user profile (`Documents\AnymeX\` and `%APPDATA%`).
+AnymeZ stores settings, tracking tokens, history, and optional local files inside your Windows user profile (`Documents\AnymeZ\` and `%APPDATA%\com.example\AnymeZ`).
 
 ## Other platforms and package managers
 

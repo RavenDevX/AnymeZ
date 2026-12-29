@@ -126,12 +126,17 @@ const List<_AddedFeatureItem> _windowsForkFeatures = [
     title: 'Theme fixes & brightness slider',
     subtitle: 'Light, OLED, and Liquid Mode fixes, faithful custom/monochrome colors, 50% to 150% brightness slider, and pinned Settings button.',
   ),
+  _AddedFeatureItem(
+    icon: Icons.install_desktop_rounded,
+    title: 'Windows installer & dual uninstallers',
+    subtitle: 'Inno Setup installer with standard uninstall (keeps data) and Full Clean uninstall, plus dedicated Documents\\AnymeZ storage.',
+  ),
 ];
 
 const String _upstreamRepoUrl = 'https://github.com/RyanYuuki/AnymeX';
 const String _forkRepoUrl = 'https://github.com/RavenDevX/AnymeZ';
 const String _forkMaintainerUrl = 'https://github.com/RavenDevX';
-const String _forkTelegramBugReportUrl = 'https://t.me/c/5836852566/1';
+const String _forkTelegramBugReportUrl = 'https://t.me/AnymeZ/1';
 const String _upstreamBaseVersion = 'v3.2.4';
 
 class AboutPage extends StatefulWidget {
@@ -406,7 +411,7 @@ class _AboutPageState extends State<AboutPage> {
                               leading: const Icon(Icons.send_rounded),
                               title: 'AnymeZ Bug Reports (Telegram)',
                               subtitle:
-                                  'Report bugs on Telegram (group members only)',
+                                  'Report bugs and follow updates on Telegram (t.me/AnymeZ/1)',
                             ),
                             CustomListTile(
                               onTap: () async {

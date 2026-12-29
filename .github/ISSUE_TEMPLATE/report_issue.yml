@@ -1,5 +1,5 @@
 name: 🐛 Issue Report
-description: Report a bug or problem in AnymeZ (Windows) — or use Telegram (https://t.me/c/5836852566/1)
+description: Report a bug or problem in AnymeZ (Windows) — or use Telegram (https://t.me/AnymeZ/1)
 labels: [bug]
 body:
   - type: textarea
@@ -52,7 +52,7 @@ body:
       label: AnymeZ Version
       description: Specify the version of AnymeZ in which the issue occurred.
       placeholder: |
-        Example: "v1.0.1-beta"
+        Example: "v1.1.0"
     validations:
       required: true
 

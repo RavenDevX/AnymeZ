@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: AnymeZ Bug Reports on Telegram
-    url: https://t.me/c/5836852566/1
-    about: Report AnymeZ (Windows) bugs and issues on Telegram (group members only).
+    url: https://t.me/AnymeZ/1
+    about: Report AnymeZ (Windows) bugs and follow updates on our public Telegram channel/group.
 
   - name: Upstream AnymeX Help on Discord
     url: https://discord.com/invite/azAMuBWd8C
