@@ -15,7 +15,7 @@ Get the latest build from [GitHub Releases](https://github.com/blackravenbackup-
 
 1. Download the Windows ZIP archive from the latest release.
 2. Extract the entire archive to a regular folder (do not launch the app from inside the ZIP viewer).
-3. Run `anymex.exe` inside the extracted folder.
+3. Run `anymez.exe` inside the extracted folder.
 
 ## Requirements
 

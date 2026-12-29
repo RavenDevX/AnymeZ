@@ -605,103 +605,197 @@ class _DownloadServerSelectorState extends State<DownloadServerSelector> {
   Widget _buildFooter(ColorScheme theme) {
     return Obx(() {
       final canDownload = _selectedQuality.value != null && _servers.isNotEmpty;
+      final isWindowsSingle = Platform.isWindows && widget.episodes.length == 1;
+
+      final builtInButton = AnymexOnTap(
+        onTap: canDownload ? _startDownload : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+              vertical: isWindowsSingle ? 11 : 16, horizontal: 16),
+          decoration: BoxDecoration(
+            color: isWindowsSingle
+                ? theme.surfaceContainerHigh.opaque(canDownload ? 0.85 : 0.4)
+                : (canDownload ? theme.primary : theme.surfaceContainer),
+            borderRadius: BorderRadius.circular(isWindowsSingle ? 14 : 16),
+            border: isWindowsSingle
+                ? Border.all(
+                    color: theme.outlineVariant
+                        .opaque(canDownload ? 0.6 : 0.25),
+                  )
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                HugeIcons.strokeRoundedDownload04,
+                size: isWindowsSingle ? 18 : 20,
+                color: isWindowsSingle
+                    ? (canDownload
+                        ? theme.onSurface.opaque(0.9)
+                        : theme.onSurface.opaque(0.35))
+                    : (canDownload
+                        ? theme.onPrimary
+                        : theme.onSurface.opaque(0.4)),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AnymeXText(
+                  canDownload
+                      ? '${context.l10n.downloadEpsCount(widget.episodes.length)} · ${_selectedQuality.value}'
+                      : context.l10n.loadingServersEllipsis,
+                  size: isWindowsSingle ? 13 : 14,
+                  variant: TextVariant.semiBold,
+                  isMarquee: true,
+                  textAlign: TextAlign.center,
+                  color: isWindowsSingle
+                      ? (canDownload
+                          ? theme.onSurface.opaque(0.9)
+                          : theme.onSurface.opaque(0.35))
+                      : (canDownload
+                          ? theme.onPrimary
+                          : theme.onSurface.opaque(0.4)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnymexOnTap(
-                onTap: canDownload ? _startDownload : null,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color:
-                        canDownload ? theme.primary : theme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(HugeIcons.strokeRoundedDownload04,
-                          size: 20,
-                          color: canDownload
-                              ? theme.onPrimary
-                              : theme.onSurface.opaque(0.4)),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: AnymeXText(
-                          canDownload
-                              ? '${context.l10n.downloadEpsCount(widget.episodes.length)} · ${_selectedQuality.value}'
-                              : context.l10n.loadingServersEllipsis,
-                          size: 14,
-                          variant: TextVariant.semiBold,
-                          isMarquee: true,
-                          textAlign: TextAlign.center,
-                          color: canDownload
-                              ? theme.onPrimary
-                              : theme.onSurface.opaque(0.4),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (Platform.isWindows && widget.episodes.length == 1) ...[
-                const SizedBox(height: 8),
+              if (isWindowsSingle) ...[
                 AnymexOnTap(
                   onTap: canDownload ? _startYtDlpDownload : null,
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(
-                        vertical: 11, horizontal: 16),
+                        vertical: 16, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: theme.surfaceContainerHigh
-                          .opaque(canDownload ? 0.85 : 0.4),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: theme.primary
-                            .opaque(canDownload ? 0.45 : 0.15),
-                      ),
+                      color:
+                          canDownload ? theme.primary : theme.surfaceContainer,
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.terminal_rounded,
-                          size: 17,
+                          Icons.bolt_rounded,
+                          size: 20,
                           color: canDownload
-                              ? theme.primary
-                              : theme.onSurface.opaque(0.35),
+                              ? theme.onPrimary
+                              : theme.onSurface.opaque(0.4),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
                           child: AnymeXText(
                             canDownload
-                                ? 'AnymeX Downloader (MKV) · ${_selectedQuality.value}'
+                                ? 'AnymeZ Downloader (MKV) · ${_selectedQuality.value}'
                                 : 'Waiting for stream...',
-                            size: 13,
+                            size: 14,
                             variant: TextVariant.semiBold,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             color: canDownload
-                                ? theme.primary
-                                : theme.onSurface.opaque(0.35),
+                                ? theme.onPrimary
+                                : theme.onSurface.opaque(0.4),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
+                const SizedBox(height: 8),
+                builtInButton,
+                const SizedBox(height: 8),
+                AnymexOnTap(
+                  onTap: () => _showDownloaderReminderDialog(context, theme),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 6, vertical: 2),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 13,
+                          color: theme.onSurface.opaque(0.55),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: AnymeXText(
+                            'AnymeZ works on most streams · Normal is for supported streams',
+                            size: 11,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            color: theme.onSurface.opaque(0.55),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else
+                builtInButton,
             ],
           ),
         ),
       );
     });
+  }
+
+  void _showDownloaderReminderDialog(
+      BuildContext context, ColorScheme theme) {
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Row(
+          children: [
+            Icon(Icons.info_outline_rounded, color: theme.primary, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: AnymeXText(
+                'Which downloader to use?',
+                variant: TextVariant.bold,
+                size: 15,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnymeXText(
+              '• AnymeZ Downloader (top): Uses yt-dlp to download direct and HLS streams. Works on most anime sources.',
+              size: 13,
+              color: theme.onSurface.opaque(0.9),
+            ),
+            const SizedBox(height: 10),
+            AnymeXText(
+              '• Normal Download (bottom): Uses the built-in downloader and only works when the stream is explicitly supported.',
+              size: 13,
+              color: theme.onSurface.opaque(0.75),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showTracksDialog(

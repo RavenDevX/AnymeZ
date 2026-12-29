@@ -134,6 +134,7 @@ class Database {
       }
       await networkManager.syncBridgeDns();
       AnymeXExtensionBridge.onLog = (log, show) {
+        Logger.i(log);
         if (show) {
           snackBar(log);
         }

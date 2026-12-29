@@ -1022,7 +1022,7 @@ class _YtDlpBatchDownloadDialogState extends State<YtDlpBatchDownloadDialog> {
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
-                        'Season Download (AnymeX Downloader)',
+                        'Season Download (AnymeZ Downloader)',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,

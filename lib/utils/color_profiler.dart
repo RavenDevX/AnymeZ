@@ -790,18 +790,10 @@ class _ColorProfilerContentState extends State<_ColorProfilerContent> {
       child: Stack(
         children: [
           Positioned.fill(
-            child: FadeTransition(
-              opacity: widget.animation,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.pop(context),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  color: _isComparing
-                      ? Colors.transparent
-                      : colors.scrim.withValues(alpha: 0.45),
-                ),
-              ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.pop(context),
+              child: const ColoredBox(color: Colors.transparent),
             ),
           ),
           if (_isComparing)

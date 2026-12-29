@@ -1,5 +1,6 @@
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:anymex/controllers/cacher/cache_controller.dart';
@@ -22,6 +23,7 @@ import 'package:anymex/screens/extensions/widgets/plugin_manager.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart'
     hide isar;
 import 'package:anymex_extension_runtime_bridge/Services/Aniyomi/Models/Source.dart';
+import 'package:anymex_extension_runtime_bridge/Settings/KvStore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:isar_community/isar.dart';
@@ -32,6 +34,7 @@ SourceController get sourceController => Get.find<SourceController>();
 
 class SourceController extends GetxController implements BaseService {
   ExtensionManager get _bridge => Get.find<ExtensionManager>();
+  final Set<ItemType> _hydratingAniyomiTypes = <ItemType>{};
 
   RxList<Source> get availableExtensions => _bridge.availableAnimeExtensions;
   RxList<Source> get availableMangaExtensions =>
@@ -301,12 +304,84 @@ class SourceController extends GetxController implements BaseService {
 
   Future<void> initExtensions({bool refresh = true}) async {
     try {
+      hydrateDesktopAniyomiRepos();
       _loadExtensionOrders();
       _restoreActiveSources();
       _refreshVisibility();
       unawaited(checkForUpdates());
     } catch (e) {
       Logger.i('Error initializing extensions: $e');
+    }
+  }
+
+  /// DesktopAniyomiExtensions does not override getReposRx() to lazy-load saved
+  /// repos from KvStore, so Settings → Extensions can show 0 repos and treat
+  /// re-adding an existing URL as a silent failure.
+  void hydrateDesktopAniyomiRepos() {
+    if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
+    if (!Get.isRegistered<ExtensionManager>()) return;
+    final aniyomi = _bridge.findById('aniyomi-desktop');
+    if (aniyomi == null) return;
+
+    for (final type in const [ItemType.anime, ItemType.manga]) {
+      final rx = aniyomi.getReposRx(type);
+      if (rx.value.isEmpty) {
+        final saved = _loadSavedAniyomiRepos(type, aniyomi.id);
+        if (saved.isNotEmpty) {
+          rx.value = saved;
+        }
+      }
+
+      if (rx.value.isNotEmpty &&
+          aniyomi.getAvailableRx(type).value.isEmpty &&
+          !_hydratingAniyomiTypes.contains(type)) {
+        _hydratingAniyomiTypes.add(type);
+        unawaited(
+          _bridge
+              .refreshManagerType(
+                aniyomi.id,
+                type,
+                refreshAvailableSource: true,
+                refreshInstalledSource: false,
+              )
+              .catchError((e) => Logger.i('Failed to refresh Aniyomi $type: $e'))
+              .whenComplete(() => _hydratingAniyomiTypes.remove(type)),
+        );
+      }
+    }
+  }
+
+  List<Repo> _loadSavedAniyomiRepos(ItemType type, String managerId) {
+    try {
+      final raw = getVal('aniyomi${type.name}Repos') ??
+          getVal('aniyomi${type.name}ReposV2');
+      if (raw is! List) return const [];
+
+      final repos = <Repo>[];
+      for (final item in raw) {
+        try {
+          if (item is String) {
+            final trimmed = item.trim();
+            if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+              final decoded = jsonDecode(trimmed);
+              if (decoded is Map) {
+                repos.add(Repo.fromJson(Map<String, dynamic>.from(decoded)));
+              }
+            } else if (trimmed.isNotEmpty) {
+              repos.add(Repo(
+                url: trimmed,
+                iconUrl: Extension.resolveRepoIconUrl(trimmed),
+                managerId: managerId,
+              ));
+            }
+          } else if (item is Map) {
+            repos.add(Repo.fromJson(Map<String, dynamic>.from(item)));
+          }
+        } catch (_) {}
+      }
+      return repos.toSet().toList(growable: false);
+    } catch (_) {
+      return const [];
     }
   }
 

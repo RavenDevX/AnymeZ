@@ -279,7 +279,7 @@ class _YtDlpDownloadDialogState extends State<YtDlpDownloadDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Download EP ${widget.episodeNumber} (AnymeX Downloader)',
+                        'Download EP ${widget.episodeNumber} (AnymeZ Downloader)',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,

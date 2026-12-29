@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 
-/// Compact dialog/panel listing active and recent AnymeX Downloader tasks
+/// Compact dialog/panel listing active and recent AnymeZ Downloader tasks
 /// with live percentage, speed, cancel, "Open Folder", and "Open Page" controls.
 class YtDlpDownloadsPanel extends StatelessWidget {
   const YtDlpDownloadsPanel({super.key});
@@ -45,7 +45,7 @@ class YtDlpDownloadsPanel extends StatelessWidget {
                   Icon(Icons.downloading_rounded, color: primary, size: 20),
                   const SizedBox(width: 8),
                   const Text(
-                    'AnymeX Downloader',
+                    'AnymeZ Downloader',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15.5,
@@ -93,7 +93,7 @@ class YtDlpDownloadsPanel extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 28),
                       child: Center(
                         child: Text(
-                          'No downloads in AnymeX Downloader yet.',
+                          'No downloads in AnymeZ Downloader yet.',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.55),
                             fontSize: 13,

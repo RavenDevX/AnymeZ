@@ -336,7 +336,7 @@ Map<String, Widget> buildPlayerControlButtonMap(
       onPressed: () =>
           controller.downloadCurrentEpisodeWithYtDlp(context: context),
       onLongPress: () => YtDlpDownloadsPanel.show(context),
-      tooltip: 'AnymeX Downloader',
+      tooltip: 'AnymeZ Downloader',
       compact: true,
     ),
     'lock': ControlButton(

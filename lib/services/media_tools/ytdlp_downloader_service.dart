@@ -95,7 +95,7 @@ class LocalDownloadFolder {
 }
 
 /// Manages asynchronous lossless episode & batch season downloads for
-/// AnymeX Downloader (powered by `yt-dlp.exe`).
+/// AnymeZ Downloader (powered by `yt-dlp.exe`).
 ///
 /// Merges directly into `.mkv` (default) or `.mp4` with zero re-encoding.
 /// Subtitles default to saving as a separate sidecar file or muxing as a
@@ -300,10 +300,11 @@ class YtDlpDownloaderService extends GetxController {
   }
 
   /// Checks whether a `DownloadedEpisodeMeta.quality` label belongs to a local
-  /// AnymeX Downloader file (supports both current and legacy `yt-dlp` tags).
+  /// AnymeZ Downloader file (supports current and legacy `AnymeZ Downloader`/`yt-dlp` tags).
   static bool isAnymeXDownloaderQuality(String? quality) {
     if (quality == null || quality.isEmpty) return false;
-    return quality.startsWith('AnymeX Downloader') ||
+    return quality.startsWith('AnymeZ Downloader') ||
+        quality.startsWith('AnymeX Downloader') ||
         quality.startsWith('yt-dlp');
   }
   static final RegExp _hardSubRx = RegExp(
@@ -886,7 +887,7 @@ class YtDlpDownloaderService extends GetxController {
         fileName: fileName,
         downloadedAt: mtime,
         filePath: file.path,
-        quality: isMkv ? 'AnymeX Downloader MKV' : 'AnymeX Downloader MP4',
+        quality: isMkv ? 'AnymeZ Downloader MKV' : 'AnymeZ Downloader MP4',
         subtitles: subs.isNotEmpty ? subs : null,
       );
     }
@@ -944,7 +945,7 @@ class YtDlpDownloaderService extends GetxController {
     return list;
   }
 
-  /// Scans the configured AnymeX Downloader folder (and default
+  /// Scans the configured AnymeZ Downloader folder (and default
   /// `Documents\AnymeX\Downloads`) for every subfolder and loose file
   /// containing `.mkv` or `.mp4` videos. Non-media folders (e.g. an app
   /// directory containing `.exe`/`.dll`) are skipped automatically.
@@ -1011,7 +1012,7 @@ class YtDlpDownloaderService extends GetxController {
         fileName: fileName,
         downloadedAt: mtime,
         filePath: file.path,
-        quality: isMkv ? 'AnymeX Downloader MKV' : 'AnymeX Downloader MP4',
+        quality: isMkv ? 'AnymeZ Downloader MKV' : 'AnymeZ Downloader MP4',
         subtitles: subs.isNotEmpty ? subs : null,
       );
     }
@@ -1400,7 +1401,7 @@ class YtDlpDownloaderService extends GetxController {
 
     if (!silentStart) {
       ExternalToolsService.showActionToast(
-        title: 'AnymeX Downloader Started (-N $effectiveConnections)',
+        title: 'AnymeZ Downloader Started (-N $effectiveConnections)',
         message: useSubfolder ? '$safeTitle\\$fileName' : fileName,
         icon: Icons.download_rounded,
         duration: const Duration(seconds: 3),
@@ -1926,7 +1927,7 @@ class YtDlpDownloaderService extends GetxController {
 
         final err = stderrLines.isNotEmpty
             ? stderrLines.last
-            : 'AnymeX Downloader exited with code $exitCode';
+            : 'AnymeZ Downloader exited with code $exitCode';
         task.errorMessage.value = is403
             ? '$err: CDN blocked burst requests. Tap Retry or lower -N (2 to 4).'
             : err;
@@ -1945,7 +1946,7 @@ class YtDlpDownloaderService extends GetxController {
       task.status.value = YtDlpTaskStatus.failed;
       ExternalToolsService.showActionToast(
         title: 'Download Failed',
-        message: 'Could not launch AnymeX Downloader: $e',
+        message: 'Could not launch AnymeZ Downloader: $e',
         icon: Icons.error_outline_rounded,
         iconColor: Colors.redAccent,
         duration: const Duration(seconds: 6),

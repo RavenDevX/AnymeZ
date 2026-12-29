@@ -94,7 +94,7 @@ BEGIN
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "anymez" "\0"
             VALUE "LegalCopyright", "MIT License. Original copyright (C) 2024 Ryan _. AnymeZ Windows fork." "\0"
-            VALUE "OriginalFilename", "anymex.exe" "\0"
+            VALUE "OriginalFilename", "anymez.exe" "\0"
             VALUE "ProductName", "AnymeZ" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

@@ -25,19 +25,24 @@ class MalApi {
   static const String _searchFields =
       "id,title,main_picture,alternative_titles,start_date,end_date,synopsis,mean,rank,popularity,num_episodes,status,genres,num_chapters,num_volumes,media_type,start_season,average_episode_duration,studios";
 
+  static bool get hasClientId {
+    final clientId = dotenv.env['MAL_CLIENT_ID']?.trim();
+    return clientId != null && clientId.isNotEmpty && clientId != '0';
+  }
+
   Future<dynamic> request(String url, {bool useAuthHeader = false, String? token}) async {
     try {
-      final clientId = dotenv.env['MAL_CLIENT_ID'];
-      if (clientId == null || clientId.isEmpty) {
-        throw Exception('MAL_CLIENT_ID is not set in .env file.');
-      }
       final tokenn = token ?? AuthKeys.malAuthToken.get<String?>();
       final useAuth = useAuthHeader && tokenn != null && tokenn.isNotEmpty;
+      final clientId = dotenv.env['MAL_CLIENT_ID']?.trim();
+      if (!useAuth && (clientId == null || clientId.isEmpty || clientId == '0')) {
+        throw Exception('MAL_CLIENT_ID is not set in .env file.');
+      }
       final response = await _client.get(
         Uri.parse(url),
         headers: useAuth
             ? {'Authorization': 'Bearer $tokenn'}
-            : {'X-MAL-CLIENT-ID': clientId},
+            : {'X-MAL-CLIENT-ID': clientId!},
       );
 
       if (response.statusCode == 200) {

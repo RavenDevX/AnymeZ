@@ -236,13 +236,13 @@ class ExternalToolsService {
         output: combined.isNotEmpty
             ? combined
             : (result.exitCode == 0
-                ? 'AnymeX Downloader engine updated successfully.'
-                : 'AnymeX Downloader engine update exited with code ${result.exitCode}.'),
+                ? 'AnymeZ Downloader engine updated successfully.'
+                : 'AnymeZ Downloader engine update exited with code ${result.exitCode}.'),
       );
     } catch (e) {
       return ExternalToolUpdateResult(
         success: false,
-        output: 'Failed to run AnymeX Downloader engine ($ytDlp): $e',
+        output: 'Failed to run AnymeZ Downloader engine ($ytDlp): $e',
       );
     }
   }

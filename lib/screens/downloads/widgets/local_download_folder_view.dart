@@ -16,7 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 
-/// Displays all `.mkv`/`.mp4` files inside a local AnymeX Downloader folder
+/// Displays all `.mkv`/`.mp4` files inside a local AnymeZ Downloader folder
 /// with direct playback (MPV + sidecar subtitles), Explorer reveal, and delete.
 class LocalDownloadFolderView extends StatefulWidget {
   final LocalDownloadFolder folder;
@@ -67,7 +67,7 @@ class _LocalDownloadFolderViewState extends State<LocalDownloadFolderView> {
         LocalFolderMetadataService.to.getDisplayTitle(widget.folder);
     final summary = DownloadedMediaSummary(
       title: displayTitle,
-      extensionName: 'AnymeX Downloader',
+      extensionName: 'AnymeZ Downloader',
       folderName: widget.folder.title,
       mediaType: 'Anime',
     );
@@ -115,7 +115,7 @@ class _LocalDownloadFolderViewState extends State<LocalDownloadFolderView> {
         final detailParts = <String>[
           '${_episodes.length} file${_episodes.length == 1 ? '' : 's'}',
           YtDlpDownloaderService.formatBytes(_totalBytes),
-          if (formatSummary != 'AnymeX Downloader') formatSummary,
+          if (formatSummary != 'AnymeZ Downloader') formatSummary,
           if (watchedInfo != null && watchedInfo.watched > 0)
             watchedInfo.total != null
                 ? 'Watched ${watchedInfo.watched}/${watchedInfo.total}'

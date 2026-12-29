@@ -9,7 +9,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 /// Lets the user search AniList to fix a series match, pick a local cover image,
-/// or reset an override for a local AnymeX Downloader folder.
+/// or reset an override for a local AnymeZ Downloader folder.
 class FixMatchDialog extends StatefulWidget {
   final LocalDownloadFolder folder;
   final LocalFolderMetadata? existing;

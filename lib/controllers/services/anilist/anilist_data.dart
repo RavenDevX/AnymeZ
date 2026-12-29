@@ -10,6 +10,7 @@ import 'package:anymex/controllers/services/anilist/anilist_auth.dart';
 import 'package:anymex/controllers/services/anilist/anilist_error_handler.dart';
 import 'package:anymex/controllers/services/anilist/anilist_queries.dart';
 import 'package:anymex/controllers/services/anilist/kitsu.dart';
+import 'package:anymex/controllers/services/jikan.dart';
 import 'package:anymex/controllers/services/widgets/widgets_builders.dart';
 import 'package:anymex/screens/community/community_recommendations_page.dart';
 import 'package:anymex/controllers/services/community_service.dart';
@@ -1952,7 +1953,7 @@ averageScore
     try {
       final type = isManga ? 'manga' : 'anime';
       final response = await NetworkManager.instance.compatibleClient.get(
-        Uri.parse('https://api.jikan.moe/v4/genres/$type?filter=genres'),
+        Uri.parse('${JikanService.apiUrl}/genres/$type?filter=genres'),
       );
 
       if (response.statusCode == 200) {

@@ -182,7 +182,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
   bool _isCheckingPermissions = true;
   bool _hasDownloadDir = false;
 
-  // Local AnymeX Downloader library scan state (Windows).
+  // Local AnymeZ Downloader library scan state (Windows).
   List<LocalDownloadFolder> _localFolders = const [];
   bool _isScanningLocal = false;
   String? _localScanError;
@@ -253,7 +253,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
   Future<void> _pickAnymeXDownloaderFolder() async {
     final result = await FilePicker.platform.getDirectoryPath(
-      dialogTitle: 'Choose AnymeX Downloader Folder',
+      dialogTitle: 'Choose AnymeZ Downloader Folder',
       initialDirectory:
           _downloaderDirPath.isNotEmpty ? _downloaderDirPath : null,
     );
@@ -607,7 +607,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AnymeXText(
-                            'AnymeX Downloader Folder',
+                            'AnymeZ Downloader Folder',
                             size: 11,
                             color: theme.onSurface.opaque(0.55),
                           ),
@@ -840,7 +840,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                                 ? context.l10n.noDownloadedAnime
                                 : context.l10n.noDownloadedManga,
                             subtitle: _mediaTypeFilter == 0
-                                ? 'Download episodes from an anime page with AnymeX Downloader, or pick a different folder above.'
+                                ? 'Download episodes from an anime page with AnymeZ Downloader, or pick a different folder above.'
                                 : context.l10n.downloadedChaptersAppearHere,
                           )
                         : Builder(builder: (ctx) {
@@ -1258,7 +1258,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                 ),
                 const SizedBox(height: 6),
                 AnymeXText(
-                  'Downloads started with AnymeX Downloader or the built-in downloader appear here with live progress.',
+                  'Downloads started with AnymeZ Downloader or the built-in downloader appear here with live progress.',
                   textAlign: TextAlign.center,
                   size: 12.5,
                   color: theme.onSurface.opaque(0.5),
@@ -1283,7 +1283,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
               children: [
                 Expanded(
                   child: AnymeXText(
-                    'AnymeX Downloader (${downloaderTasks.length})',
+                    'AnymeZ Downloader (${downloaderTasks.length})',
                     variant: TextVariant.bold,
                     size: 14,
                   ),

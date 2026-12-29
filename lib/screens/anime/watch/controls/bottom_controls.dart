@@ -856,8 +856,8 @@ class _WindowsClipAndDownloadBar extends StatelessWidget {
                   : Icons.download_rounded,
               label: activeDownloads > 0 ? '$activeDownloads' : null,
               tooltip: activeDownloads > 0
-                  ? '$activeDownloads active AnymeX Downloader task(s), click to view'
-                  : 'Download with AnymeX Downloader (right/long-press for queue)',
+                  ? '$activeDownloads active AnymeZ Downloader task(s), click to view'
+                  : 'Download with AnymeZ Downloader (right/long-press for queue)',
               active: activeDownloads > 0,
               primary: primary,
               onTap: () => activeDownloads > 0

@@ -33,8 +33,8 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
     }
     ExternalToolsService.showActionToast(
       title: res.success
-          ? 'AnymeX Downloader Updated'
-          : 'AnymeX Downloader Update Failed',
+          ? 'AnymeZ Downloader Updated'
+          : 'AnymeZ Downloader Update Failed',
       message: res.output.split('\n').first,
       icon: res.success
           ? Icons.check_circle_rounded
@@ -257,7 +257,7 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                           ],
                         ),
                         AnymeXSectionBuilder(
-                          title: 'AnymeX Downloader & Clips (Windows)',
+                          title: 'AnymeZ Downloader & Clips (Windows)',
                           children: [
                             AnymeXTile(
                               icon: Icons.movie_creation_outlined,
@@ -287,7 +287,7 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                               ),
                             AnymeXTile(
                               icon: Icons.terminal_rounded,
-                              title: 'AnymeX Downloader Engine Path',
+                              title: 'AnymeZ Downloader Engine Path',
                               subtitle: settings.ytDlpPath.value.isNotEmpty
                                   ? settings.ytDlpPath.value
                                   : 'Auto: ${ExternalToolsService.resolveYtDlpPath()}',
@@ -327,7 +327,7 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                             ),
                             AnymeXTile(
                               icon: Iconsax.folder_open,
-                              title: 'AnymeX Downloader Folder',
+                              title: 'AnymeZ Downloader Folder',
                               subtitle: settings.ytDlpDownloadsPath.value.isNotEmpty
                                   ? settings.ytDlpDownloadsPath.value
                                   : r'Default: Documents\AnymeX\Downloads',
@@ -374,11 +374,11 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                             ),
                             AnymeXTile(
                               icon: Icons.record_voice_over_outlined,
-                              title: 'Preferred Audio (AnymeX Downloader)',
+                              title: 'Preferred Audio (AnymeZ Downloader)',
                               subtitle:
                                   _audioPrefLabel(settings.ytDlpAudioPref.value),
                               onTap: () => _pickYtDlpOption(
-                                title: 'Preferred Audio (AnymeX Downloader)',
+                                title: 'Preferred Audio (AnymeZ Downloader)',
                                 current: YtDlpDownloaderService.normalizeAudioPref(
                                   settings.ytDlpAudioPref.value,
                                 ),
@@ -404,11 +404,11 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                             ),
                             AnymeXTile(
                               icon: Icons.subtitles_outlined,
-                              title: 'Subtitle Mode (AnymeX Downloader)',
+                              title: 'Subtitle Mode (AnymeZ Downloader)',
                               subtitle:
                                   _subModeLabel(settings.ytDlpSubMode.value),
                               onTap: () => _pickYtDlpOption(
-                                title: 'Subtitle Mode (AnymeX Downloader)',
+                                title: 'Subtitle Mode (AnymeZ Downloader)',
                                 current: YtDlpDownloaderService.normalizeSubMode(
                                   settings.ytDlpSubMode.value,
                                 ),
@@ -442,8 +442,8 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                                   ? Icons.hourglass_top_rounded
                                   : Icons.system_update_alt_rounded,
                               title: _updatingYtDlp
-                                  ? 'Updating AnymeX Downloader engine...'
-                                  : 'Update AnymeX Downloader Engine',
+                                  ? 'Updating AnymeZ Downloader engine...'
+                                  : 'Update AnymeZ Downloader Engine',
                               subtitle: 'Runs yt-dlp.exe -U in the background',
                               showChevron: false,
                               onTap: _updatingYtDlp ? null : _handleUpdateYtDlp,

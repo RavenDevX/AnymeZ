@@ -4189,9 +4189,15 @@ class PlayerController extends GetxController with WidgetsBindingObserver {
 
   void openColorProfileBottomSheet(BuildContext context) {
     if (_basePlayer is MediaKitPlayer) {
+      final wasControlsVisible = showControls.value;
+      showControls.value = false;
       showSheetWithPause(() async {
-        await ColorProfileBottomSheet.showColorProfileSheet(
-            context, this, (_basePlayer as MediaKitPlayer).nativePlayer);
+        try {
+          await ColorProfileBottomSheet.showColorProfileSheet(
+              context, this, (_basePlayer as MediaKitPlayer).nativePlayer);
+        } finally {
+          showControls.value = wasControlsVisible;
+        }
       });
     } else {
       snackBar(context.l10n.colorProfilesOnlyAvailableWithMediakit);

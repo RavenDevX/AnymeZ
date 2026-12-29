@@ -6,7 +6,7 @@ import 'package:anymex/widgets/anymex_widgets/anymex_titlebar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Persistent floating AnymeX Downloader pill pinned to the bottom-right
+/// Persistent floating AnymeZ Downloader pill pinned to the bottom-right
 /// corner on Windows so live download percentage is visible on every screen.
 class YtDlpFloatingIndicator extends StatelessWidget {
   const YtDlpFloatingIndicator({super.key});

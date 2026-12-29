@@ -81,7 +81,7 @@ const List<_AddedFeatureItem> _windowsForkFeatures = [
   ),
   _AddedFeatureItem(
     icon: Icons.download_for_offline_outlined,
-    title: 'AnymeX Downloader (yt-dlp)',
+    title: 'AnymeZ Downloader (yt-dlp)',
     subtitle: 'Direct MKV/MP4 downloads, multi-audio preservation, separate/soft/hard subs, season range slider, and Downloads tab.',
   ),
   _AddedFeatureItem(

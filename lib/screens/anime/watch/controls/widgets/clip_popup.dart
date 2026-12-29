@@ -236,7 +236,7 @@ class _ClipPopupState extends State<ClipPopup> {
                 const SizedBox(height: 8),
                 _ModeTile(
                   selected: _mode == ClipMode.ytDlpSection,
-                  title: 'AnymeX Downloader Section Fallback',
+                  title: 'AnymeZ Downloader Section Fallback',
                   subtitle: 'Use --download-sections for HLS/M3U8 streams if FFmpeg struggles.',
                   icon: Icons.cloud_download_rounded,
                   onTap: () => setState(() => _mode = ClipMode.ytDlpSection),

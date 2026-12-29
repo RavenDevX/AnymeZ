@@ -154,7 +154,7 @@ class _EpisodeListBuilderState extends State<EpisodeListBuilder>
     with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
-  final selectedChunkIndex = 1.obs;
+  final selectedChunkIndex = 0.obs;
   final RxMap<String, String> selectedSortValues = <String, String>{}.obs;
   final selectedViewTab = 0.obs;
   final sourceController = Get.find<SourceController>();
@@ -338,8 +338,8 @@ class _EpisodeListBuilderState extends State<EpisodeListBuilder>
       _cachedEpisodesToShow,
       calculateChunkSize(_cachedEpisodesToShow),
     );
-    if (!preserveChunk && selectedChunkIndex.value != 1) {
-      selectedChunkIndex.value = 1;
+    if (!preserveChunk && selectedChunkIndex.value != 0) {
+      selectedChunkIndex.value = 0;
     }
     _updateChunkIndex();
   }
@@ -350,21 +350,16 @@ class _EpisodeListBuilderState extends State<EpisodeListBuilder>
       _isUpdatingChunk = true;
       try {
         final chunkedEpisodes = _cachedChunkedEpisodes;
-
-        if (chunkedEpisodes.length > 1) {
-          final progress =
-              double.tryParse(continueEpisode.value.number)?.toInt() ?? 0;
-          final chunkIndex =
-              findChunkIndexFromProgress(progress, chunkedEpisodes);
-          final maxIndex = chunkedEpisodes.length - 1;
-          final nextIndex = maxIndex < 1 ? 0 : chunkIndex.clamp(1, maxIndex);
-          if (selectedChunkIndex.value != nextIndex) {
-            selectedChunkIndex.value = nextIndex;
-          }
-        } else {
+        if (chunkedEpisodes.length <= 1) {
           if (selectedChunkIndex.value != 0) {
             selectedChunkIndex.value = 0;
           }
+          return;
+        }
+        final maxIndex = chunkedEpisodes.length - 1;
+        final clamped = selectedChunkIndex.value.clamp(0, maxIndex);
+        if (selectedChunkIndex.value != clamped) {
+          selectedChunkIndex.value = clamped;
         }
       } finally {
         _isUpdatingChunk = false;
@@ -2061,139 +2056,96 @@ class _EpisodeListBuilderState extends State<EpisodeListBuilder>
           if (!Platform.isWindows) return builtInButton;
           final ytDlpTask =
               YtDlpDownloaderService.to.findTaskForEpisode(mediaTitle, episode.number);
-          final ytWidget = ytDlpTask == null
-              ? Tooltip(
-                  message: 'AnymeX Downloader (MKV)',
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () {
-                        final activeSrc = sourceController.activeSource.value;
-                        if (activeSrc != null) {
-                          DownloadServerSelector.show(
-                            context,
-                            episodes: [episode],
-                            source: activeSrc,
-                            media: _getOfflineMedia(mediaTitle),
-                          );
-                        }
-                      },
-                      child: Container(
-                        clipBehavior: Clip.antiAlias,
-                        width: 32,
-                        height: 32,
-                        decoration: AnymeXBorder.decoration(
-                          context,
-                          color: colors.primary.opaque(0.14, iReallyMeanIt: true),
-                          radius: 10,
+          if (ytDlpTask == null) return builtInButton;
+          return Obx(() {
+            final st = ytDlpTask.status.value;
+            final pct = ytDlpTask.progress.value;
+            if (st == YtDlpTaskStatus.downloading) {
+              return Tooltip(
+                message:
+                    'AnymeZ Downloader: ${pct.toStringAsFixed(1)}% (tap to view)',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => YtDlpDownloadsPanel.show(context),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: AnymeXBorder.decoration(
+                      context,
+                      color: colors.primary.opaque(0.16, iReallyMeanIt: true),
+                      radius: 10,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            value: pct > 0 ? pct / 100.0 : null,
+                            strokeWidth: 2,
+                            color: colors.primary,
+                          ),
                         ),
-                        child: Icon(
-                          Icons.bolt_rounded,
-                          color: colors.primary,
-                          size: 16,
+                        Text(
+                          '${pct.toInt()}',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                            color: colors.primary,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                )
-              : Obx(() {
-                  final st = ytDlpTask.status.value;
-                  final pct = ytDlpTask.progress.value;
-                  if (st == YtDlpTaskStatus.downloading) {
-                    return Tooltip(
-                      message:
-                          'AnymeX Downloader: ${pct.toStringAsFixed(1)}% (tap to view)',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => YtDlpDownloadsPanel.show(context),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: AnymeXBorder.decoration(
-                            context,
-                            color: colors.primary.opaque(0.16, iReallyMeanIt: true),
-                            radius: 10,
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  value: pct > 0 ? pct / 100.0 : null,
-                                  strokeWidth: 2,
-                                  color: colors.primary,
-                                ),
-                              ),
-                              Text(
-                                '${pct.toInt()}',
-                                style: TextStyle(
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.bold,
-                                  color: colors.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                  if (st == YtDlpTaskStatus.completed) {
-                    return Tooltip(
-                      message: 'Downloaded via AnymeX Downloader (tap to view)',
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => YtDlpDownloadsPanel.show(context),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: AnymeXBorder.decoration(
-                            context,
-                            color: Colors.greenAccent.withValues(alpha: 0.16),
-                            radius: 10,
-                          ),
-                          child: const Icon(
-                            Icons.check_rounded,
-                            color: Colors.greenAccent,
-                            size: 16,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                  return Tooltip(
-                    message: 'AnymeX Downloader failed (tap to retry / view)',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => YtDlpDownloadsPanel.show(context),
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: AnymeXBorder.decoration(
-                          context,
-                          color: colors.error.opaque(0.16, iReallyMeanIt: true),
-                          radius: 10,
-                        ),
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          color: colors.error,
-                          size: 16,
-                        ),
-                      ),
+                ),
+              );
+            }
+            if (st == YtDlpTaskStatus.completed) {
+              return Tooltip(
+                message: 'Downloaded via AnymeZ Downloader (tap to view)',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => YtDlpDownloadsPanel.show(context),
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: AnymeXBorder.decoration(
+                      context,
+                      color: Colors.greenAccent.withValues(alpha: 0.16),
+                      radius: 10,
                     ),
-                  );
-                });
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ytWidget,
-              const SizedBox(width: 6),
-              builtInButton,
-            ],
-          );
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: Colors.greenAccent,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              );
+            }
+            return Tooltip(
+              message: 'AnymeZ Downloader failed (tap to retry / view)',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => YtDlpDownloadsPanel.show(context),
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: AnymeXBorder.decoration(
+                    context,
+                    color: colors.error.opaque(0.16, iReallyMeanIt: true),
+                    radius: 10,
+                  ),
+                  child: Icon(
+                    Icons.refresh_rounded,
+                    color: colors.error,
+                    size: 16,
+                  ),
+                ),
+              ),
+            );
+          });
       }
     });
   }
@@ -2320,7 +2272,7 @@ class _EpisodeListBuilderState extends State<EpisodeListBuilder>
     final options = <_BatchOption>[
       if (Platform.isWindows)
         (
-          title: 'Season / Range Slider (AnymeX Downloader)',
+          title: 'Season / Range Slider (AnymeZ Downloader)',
           subtitle:
               'Pick EP range, Sub/Dub, Sep/Soft/Hard subs, MKV/MP4 & -N speed (${widget.episodeList.length} eps)',
           icon: Icons.bolt_rounded,

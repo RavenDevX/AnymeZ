@@ -200,8 +200,10 @@ class _SettingsExtensionsState extends State<SettingsExtensions> {
 
   Future<int> _addRepos(
       ItemType type, List<String> urls, Extension activeManager) async {
+    sourceController.hydrateDesktopAniyomiRepos();
     final before = activeManager.getReposRx(type).value.length;
     await em.addRepos(urls, type, activeManager.id);
+    sourceController.hydrateDesktopAniyomiRepos();
     activeManager.getReposRx(type).refresh();
     widget.onSave?.call();
     if (mounted) setState(() {});
@@ -248,7 +250,16 @@ class _SettingsExtensionsState extends State<SettingsExtensions> {
             if (added > 0) {
               snackBar(context.l10n.reposAddedCount(added));
             } else {
-              snackBar('Could not save repository. Check the URL and try again.');
+              final existing = targetManager.getReposRx(_tab).value;
+              final alreadySaved = urls.any((u) => existing
+                  .any((r) => Extension.isMatchingRepoUrl(r.url, u.trim())));
+              if (alreadySaved) {
+                snackBar('Repository is already saved.');
+                em.refreshExtensions(refreshAvailableSource: true);
+              } else {
+                snackBar(
+                    'Could not save repository. Check the URL and try again.');
+              }
             }
           } catch (e) {
             if (mounted) {
@@ -263,6 +274,7 @@ class _SettingsExtensionsState extends State<SettingsExtensions> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    sourceController.hydrateDesktopAniyomiRepos();
     if (_didApplyHighlightTab) return;
     _didApplyHighlightTab = true;
 

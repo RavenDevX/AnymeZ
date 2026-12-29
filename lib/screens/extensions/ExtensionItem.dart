@@ -51,15 +51,41 @@ class ExtensionListTileWidget extends StatefulWidget {
 class _ExtensionListTileWidgetState extends State<ExtensionListTileWidget> {
   bool _isLoading = false;
 
+  Future<void> _ensureDesktopBridgeReady() async {
+    if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) return;
+    if (BridgeDispatcher().isInitialized) return;
+
+    final manager = getSourceManager(widget.source);
+    if (manager is! DesktopExtensionBase && manager is! ShosetsuExtensions) {
+      return;
+    }
+
+    final paths = RuntimePaths();
+    final bridgeJarPath = await paths.bridgePath;
+    final javaPath = await paths.javaExecutablePath;
+    if (!File(bridgeJarPath).existsSync() ||
+        javaPath == null ||
+        !File(javaPath).existsSync()) {
+      throw Exception(
+        'Desktop runtime is not ready. Open Extensions → Runtime to install it.',
+      );
+    }
+
+    await BridgeDispatcher().initialize(bridgeJarPath);
+    RuntimeController.it.setReady(true);
+  }
+
   Future<void> _handleInstall() async {
     if (_isLoading) return;
     _setLoading(true);
     try {
+      await _ensureDesktopBridgeReady();
       await widget.source.install();
       await sourceController.refreshSourceState(widget.source);
       widget.onUpdate?.call();
     } catch (e) {
       Logger.i(e.toString());
+      snackBar('Failed to install ${widget.source.name}: $e');
     } finally {
       _setLoading(false);
     }
@@ -69,12 +95,14 @@ class _ExtensionListTileWidgetState extends State<ExtensionListTileWidget> {
     if (_isLoading) return;
     _setLoading(true);
     try {
+      await _ensureDesktopBridgeReady();
       final manager = getSourceManager(widget.source);
       await manager.updateSource(widget.source);
       await sourceController.refreshSourceState(widget.source);
       widget.onUpdate?.call();
     } catch (e) {
       Logger.i(e.toString());
+      snackBar('Failed to update ${widget.source.name}: $e');
     } finally {
       _setLoading(false);
     }

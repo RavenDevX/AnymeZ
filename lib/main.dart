@@ -84,6 +84,8 @@ import 'package:anymex/utils/register_protocol/register_protocol.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/common/fps_meter.dart';
 import 'package:anymex/widgets/common/navbar.dart';
+import 'package:anymex/widgets/common/navbar/navbar_registry.dart';
+import 'package:anymex/widgets/common/navbar/navbar_styles.dart';
 import 'package:anymex_extension_runtime_bridge/Models/Source.dart';
 import 'package:anymex_extension_runtime_bridge/anymex_extension_runtime_bridge.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_image.dart';
@@ -1171,15 +1173,22 @@ class _FilterScreenState extends State<FilterScreen> {
                                   }
                                   final downloadsIdx = navTabs.length + 1;
                                   final isSelected = validIndex == downloadsIdx;
+                                  registerBuiltInNavBarStyles();
+                                  final navStyleId = NavBarRegistry.getByIndex(
+                                          settingsController.navBarStyle)
+                                      .id;
+                                  final isFloatingPill =
+                                      navStyleId == 'floatingPill';
+                                  final colors = Theme.of(context).colorScheme;
                                   final icon = Icon(
                                     HugeIcons.strokeRoundedDownload04,
                                     size: 24,
                                     color: isSelected
-                                        ? Theme.of(context).colorScheme.primary
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withValues(alpha: 0.5),
+                                        ? (isFloatingPill
+                                            ? colors.onPrimary
+                                            : colors.primary)
+                                        : colors.onSurface.withValues(
+                                            alpha: isFloatingPill ? 0.6 : 0.5),
                                   );
                                   if (active <= 0) return icon;
                                   return AnymeXBadge(

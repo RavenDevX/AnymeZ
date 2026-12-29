@@ -48,6 +48,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:anymex/controllers/network/network_manager.dart';
 
+import 'package:anymex/controllers/services/jikan.dart';
 import 'package:anymex/controllers/services/mal/mal_api.dart';
 
 class MalService extends GetxController implements BaseService, OnlineService {
@@ -345,65 +346,33 @@ class MalService extends GetxController implements BaseService, OnlineService {
 
   Future<void> _paintCached() async {
     try {
-      final cached = await ColdCache.read('mal_home');
-      if (cached != null) {
-        if (cached['trendingAnimes'] is List) {
-          trendingAnimes.value = (cached['trendingAnimes'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: false))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['popularAnimes'] is List) {
-          popularAnimes.value = (cached['popularAnimes'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: false))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['topAnimes'] is List) {
-          topAnimes.value = (cached['topAnimes'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: false))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['upcomingAnimes'] is List) {
-          upcomingAnimes.value = (cached['upcomingAnimes'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: false))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['trendingManga'] is List) {
-          trendingManga.value = (cached['trendingManga'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: true))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['topManga'] is List) {
-          topManga.value = (cached['topManga'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: true))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['topManhwa'] is List) {
-          topManhwa.value = (cached['topManhwa'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: true))
-              .toList()
-              .removeDupes();
-        }
-        if (cached['topManhua'] is List) {
-          topManhua.value = (cached['topManhua'] as List)
-              .map((e) =>
-                  Media.fromMAL(Map<String, dynamic>.from(e), isManga: true))
-              .toList()
-              .removeDupes();
-        }
+      final useJikanCache = !MalApi.hasClientId;
+      final cached =
+          await ColdCache.read(useJikanCache ? 'mal_home_jikan' : 'mal_home');
+      if (cached == null) return;
+
+      List<Media> parseList(dynamic raw, {required bool isManga}) {
+        if (raw is! List) return [];
+        return raw
+            .whereType<Map>()
+            .map((e) => useJikanCache
+                ? Media.fromJikan(Map<String, dynamic>.from(e),
+                    isManga: isManga)
+                : Media.fromMAL(Map<String, dynamic>.from(e), isManga: isManga))
+            .toList()
+            .removeDupes();
       }
+
+      trendingAnimes.value =
+          parseList(cached['trendingAnimes'], isManga: false);
+      popularAnimes.value = parseList(cached['popularAnimes'], isManga: false);
+      topAnimes.value = parseList(cached['topAnimes'], isManga: false);
+      upcomingAnimes.value =
+          parseList(cached['upcomingAnimes'], isManga: false);
+      trendingManga.value = parseList(cached['trendingManga'], isManga: true);
+      topManga.value = parseList(cached['topManga'], isManga: true);
+      topManhwa.value = parseList(cached['topManhwa'], isManga: true);
+      topManhua.value = parseList(cached['topManhua'], isManga: true);
     } catch (e) {
       Logger.i('Error painting cached MAL feed: $e');
     }
@@ -412,6 +381,12 @@ class MalService extends GetxController implements BaseService, OnlineService {
   @override
   Future<void> fetchHomePage() async {
     try {
+      if (!MalApi.hasClientId) {
+        await _fetchHomePageViaJikan();
+        await communityService.fetchAll();
+        return;
+      }
+
       final results = await Future.wait([
         api.fetchRankingRaw(
             'https://api.myanimelist.net/v2/anime/ranking?ranking_type=airing&limit=15'),
@@ -482,6 +457,109 @@ class MalService extends GetxController implements BaseService, OnlineService {
     }
   }
 
+  Future<void> _fetchHomePageViaJikan() async {
+    final sfw = !(Get.isRegistered<Settings>() &&
+        Get.find<Settings>().malIncludeNsfw.value);
+    final base = sfw
+        ? <String, String>{'sfw': 'true', 'limit': '15'}
+        : <String, String>{'limit': '15'};
+
+    // Tenrai public tier allows 4 req/s; send 2 per batch spaced by 600ms.
+    final batch1 = await Future.wait([
+      JikanService.fetchTop('top/anime',
+          queryParams: {...base, 'filter': 'airing'}),
+      JikanService.fetchTop('top/anime',
+          queryParams: {...base, 'filter': 'bypopularity'}),
+    ]);
+    if (batch1[0].isNotEmpty) {
+      trendingAnimes.value = batch1[0]
+          .map((e) => Media.fromJikan(e, isManga: false))
+          .toList()
+          .removeDupes();
+    }
+    if (batch1[1].isNotEmpty) {
+      popularAnimes.value = batch1[1]
+          .map((e) => Media.fromJikan(e, isManga: false))
+          .toList()
+          .removeDupes();
+    }
+
+    await Future.delayed(const Duration(milliseconds: 600));
+    final batch2 = await Future.wait([
+      JikanService.fetchTop('top/anime', queryParams: {...base, 'type': 'tv'}),
+      JikanService.fetchTop('top/anime',
+          queryParams: {...base, 'filter': 'upcoming'}),
+    ]);
+    if (batch2[0].isNotEmpty) {
+      topAnimes.value = batch2[0]
+          .map((e) => Media.fromJikan(e, isManga: false))
+          .toList()
+          .removeDupes();
+    }
+    if (batch2[1].isNotEmpty) {
+      upcomingAnimes.value = batch2[1]
+          .map((e) => Media.fromJikan(e, isManga: false))
+          .toList()
+          .removeDupes();
+    }
+
+    await Future.delayed(const Duration(milliseconds: 600));
+    final batch3 = await Future.wait([
+      JikanService.fetchTop('top/manga', queryParams: base),
+      JikanService.fetchTop('top/manga',
+          queryParams: {...base, 'type': 'manga'}),
+    ]);
+    if (batch3[0].isNotEmpty) {
+      trendingManga.value = batch3[0]
+          .map((e) => Media.fromJikan(e, isManga: true))
+          .toList()
+          .removeDupes();
+    }
+    if (batch3[1].isNotEmpty) {
+      topManga.value = batch3[1]
+          .map((e) => Media.fromJikan(e, isManga: true))
+          .toList()
+          .removeDupes();
+    }
+
+    await Future.delayed(const Duration(milliseconds: 600));
+    final batch4 = await Future.wait([
+      JikanService.fetchTop('top/manga',
+          queryParams: {...base, 'type': 'manhwa'}),
+      JikanService.fetchTop('top/manga',
+          queryParams: {...base, 'type': 'manhua'}),
+    ]);
+    if (batch4[0].isNotEmpty) {
+      topManhwa.value = batch4[0]
+          .map((e) => Media.fromJikan(e, isManga: true))
+          .toList()
+          .removeDupes();
+    }
+    if (batch4[1].isNotEmpty) {
+      topManhua.value = batch4[1]
+          .map((e) => Media.fromJikan(e, isManga: true))
+          .toList()
+          .removeDupes();
+    }
+
+    final hasData = batch1[0].isNotEmpty ||
+        batch1[1].isNotEmpty ||
+        batch3[0].isNotEmpty ||
+        batch3[1].isNotEmpty;
+    if (hasData) {
+      ColdCache.write('mal_home_jikan', {
+        'trendingAnimes': batch1[0],
+        'popularAnimes': batch1[1],
+        'topAnimes': batch2[0],
+        'upcomingAnimes': batch2[1],
+        'trendingManga': batch3[0],
+        'topManga': batch3[1],
+        'topManhwa': batch4[0],
+        'topManhua': batch4[1],
+      });
+    }
+  }
+
   @override
   Future<Media> fetchDetails(FetchDetailsParams params) async {
     if (params.type != null) {
@@ -516,12 +594,21 @@ class MalService extends GetxController implements BaseService, OnlineService {
   }
 
   Future<Media> fetchWithToken(String url) async {
+    final isManga = url.contains('/manga/');
+    if (!MalApi.hasClientId) {
+      final malId = Uri.parse(url).pathSegments.last;
+      final jikanData = await JikanService.fetchDetails(malId, isManga: isManga);
+      if (jikanData == null) {
+        throw Exception('Failed to fetch MAL details via Jikan for ID: $malId');
+      }
+      return Media.fromJikan(jikanData, isManga: isManga);
+    }
+
     const newField =
         "fields=mean,status,media_type,synopsis,alternative_titles,genres,type,num_episodes,num_chapters,studio,start_date,end_date,source,rating,rank,popularity,favorites,studios,statistics,recommendations";
 
     final data = await fetchMAL('$url?$newField') as Map<String, dynamic>;
     cacheController.addCache(data, ServicesType.mal);
-    final isManga = url.contains('/manga/');
     return Media.fromFullMAL(data, isManga: isManga);
   }
 
@@ -531,10 +618,24 @@ class MalService extends GetxController implements BaseService, OnlineService {
     final offset = (params.page - 1) * 25;
     final token = AuthKeys.malAuthToken.get<String?>();
     final isLoggedIn = token != null && token.isNotEmpty;
-    const fields =
-        'id,title,main_picture,alternative_titles,start_date,end_date,synopsis,mean,rank,popularity,num_episodes,status,genres,num_chapters,num_volumes,media_type,start_season,average_episode_duration,studios';
     final showNsfw = params.args == true ||
         Get.find<Settings>().malIncludeNsfw.value;
+
+    if (!MalApi.hasClientId && !isLoggedIn) {
+      final results = await JikanService.search(
+        params.query,
+        isManga: params.isManga,
+        page: params.page,
+        nsfw: showNsfw,
+      );
+      return results
+          .map((e) => Media.fromJikan(e, isManga: params.isManga))
+          .toList()
+          .removeDupes();
+    }
+
+    const fields =
+        'id,title,main_picture,alternative_titles,start_date,end_date,synopsis,mean,rank,popularity,num_episodes,status,genres,num_chapters,num_volumes,media_type,start_season,average_episode_duration,studios';
     final url =
         'https://api.myanimelist.net/v2/$mediaType?q=${Uri.encodeComponent(params.query)}&limit=25&offset=$offset&fields=$fields${showNsfw ? '&nsfw=true' : ''}';
 
@@ -872,8 +973,14 @@ class MalService extends GetxController implements BaseService, OnlineService {
 
     final forceWebAuth = selectedMethod == 'browser_external';
 
-    String clientId = dotenv.env['MAL_CLIENT_ID'] ?? '';
-    String secret = dotenv.env['MAL_CLIENT_SECRET'] ?? '';
+    String clientId = dotenv.env['MAL_CLIENT_ID']?.trim() ?? '';
+    String secret = dotenv.env['MAL_CLIENT_SECRET']?.trim() ?? '';
+    if (clientId.isEmpty || clientId == '0') {
+      snackBar(
+        'MyAnimeList login requires MAL_CLIENT_ID in .env (public browsing uses Tenrai).',
+      );
+      return;
+    }
     final secureRandom = Random.secure();
     final codeVerifierBytes =
         List<int>.generate(96, (_) => secureRandom.nextInt(256));
@@ -1030,19 +1137,19 @@ class MalService extends GetxController implements BaseService, OnlineService {
   Future<dynamic> fetchMAL(String url,
       {bool useAuthHeader = false, String? token}) async {
     try {
-      final clientId = dotenv.env['MAL_CLIENT_ID'];
-      if (clientId == null || clientId.isEmpty) {
-        throw Exception('MAL_CLIENT_ID is not set in .env file.');
-      }
       final tokenn = token ?? AuthKeys.malAuthToken.get<String?>();
       final useAuth = useAuthHeader && tokenn != null && tokenn.isNotEmpty;
+      final clientId = dotenv.env['MAL_CLIENT_ID']?.trim();
+      if (!useAuth && (clientId == null || clientId.isEmpty || clientId == '0')) {
+        throw Exception('MAL_CLIENT_ID is not set in .env file.');
+      }
       final response = await _client.get(Uri.parse(url),
           headers: useAuth
               ? {
                   'Authorization': 'Bearer $tokenn',
                 }
               : {
-                  'X-MAL-CLIENT-ID': clientId,
+                  'X-MAL-CLIENT-ID': clientId!,
                 });
 
       if (response.statusCode == 200) {

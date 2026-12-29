@@ -127,7 +127,7 @@ class LocalFolderWatchedInfo {
 }
 
 /// Resolves and caches series titles, posters, media IDs, and watched progress
-/// for local AnymeX Downloader folders without writing files into video folders.
+/// for local AnymeZ Downloader folders without writing files into video folders.
 class LocalFolderMetadataService extends GetxController {
   static LocalFolderMetadataService get to =>
       Get.isRegistered<LocalFolderMetadataService>()
@@ -242,7 +242,7 @@ class LocalFolderMetadataService extends GetxController {
     if (hasSub) {
       parts.add('SUB');
     }
-    return parts.isEmpty ? 'AnymeX Downloader' : parts.join(' · ');
+    return parts.isEmpty ? 'AnymeZ Downloader' : parts.join(' · ');
   }
 
   /// Resolves tracked/local watched progress fresh from OfflineStorageController
