@@ -64,22 +64,27 @@ Based on upstream AnymeX `v3.2.4`, AnymeZ focuses on Windows x64 and adds:
 - [Installation Guide](./INSTALLATION.md) for Windows setup and requirements
 - [Development Guide](./DEVELOPMENT.md) for building from source and running the Windows GitHub Actions workflow
 - [Terms of Service and Privacy Statement](./TOS.md)
-- **Bug Reports & Updates:** [Telegram](https://t.me/AnymeZ/1) or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose)
+
+## AnymeZ Links (This Fork — RavenDevX)
+
+- **Repository & Releases:** [RavenDevX/AnymeZ](https://github.com/RavenDevX/AnymeZ)
+- **Bug Reports & Feature Requests:** [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose)
+- **Telegram (AnymeZ Updates & Support):** [t.me/AnymeZ/1](https://t.me/AnymeZ/1)
 
 ## Visitors
 
 <img src="https://count.getloli.com/@AnymeZ?name=anymez&theme=rule34&padding=8&offset=0&align=top&scale=1&pixelated=1&darkmode=auto" alt="AnymeZ visitor counter">
 
-## Upstream Credits & Community
+## Upstream AnymeX Credits & Links (Original Project — RyanYuuki)
 
-AnymeZ builds directly on [AnymeX](https://github.com/RyanYuuki/AnymeX) by Ryan Yuuki and its contributors. You can support the upstream project and join its community channels below:
+AnymeZ builds directly on [AnymeX](https://github.com/RyanYuuki/AnymeX) by Ryan Yuuki and its contributors. The links below belong to the **original upstream AnymeX project** (not AnymeZ):
 
 <a href="https://ko-fi.com/ryanyuuki7" target="_blank"><img height="36" style="border:0px;height:36px;" src="https://storage.ko-fi.com/cdn/kofi1.png?v=3" border="0" alt="Support upstream AnymeX on Ko-fi"></a>
 
-- Upstream repository: [RyanYuuki/AnymeX](https://github.com/RyanYuuki/AnymeX)
-- Discord: [discord.gg/GKVvSyXDUD](https://discord.gg/GKVvSyXDUD)
-- Telegram: [t.me/AnymeX_Discussion](https://t.me/AnymeX_Discussion)
-- Reddit: [r/AnymeX_](https://www.reddit.com/r/AnymeX_/)
+- **Upstream Repository (AnymeX):** [RyanYuuki/AnymeX](https://github.com/RyanYuuki/AnymeX)
+- **Upstream Discord (AnymeX):** [discord.gg/GKVvSyXDUD](https://discord.gg/GKVvSyXDUD)
+- **Upstream Telegram (AnymeX):** [t.me/AnymeX_Discussion](https://t.me/AnymeX_Discussion)
+- **Upstream Reddit (AnymeX):** [r/AnymeX_](https://www.reddit.com/r/AnymeX_/)
 
 <a href="https://github.com/RyanYuuki/AnymeX/graphs/contributors">
   <img alt="Upstream AnymeX contributors" src="https://img.shields.io/github/contributors/RyanYuuki/AnymeX?style=flat-square&label=Upstream%20Contributors&labelColor=%230f1318&color=%230f1318">
