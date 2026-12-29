@@ -8,7 +8,7 @@ AnymeZ is a Windows-only fork of AnymeX built with Flutter. Android, iOS, Linux,
 - **Flutter SDK `3.50.4`** (stable) from [docs.flutter.dev/get-started/install](https://docs.flutter.dev/get-started/install). Note that `.fvmrc` in the upstream repo is stale; use Flutter `3.50.x` to satisfy `pubspec.lock`.
 - **Visual Studio 2022 or Build Tools 2022** with the **Desktop development with C++** workload
 - **NuGet** (`Microsoft.NuGet`, required by `flutter_tts`)
-- **Inno Setup 6** from [jrsoftware.org/isinfo.php](https://jrsoftware.org/isinfo.php) (only needed if you want to build the Windows installer)
+- **Inno Setup 6** (`winget install JRSoftware.InnoSetup`) — only needed if building the Windows `.exe` installer
 
 ## Environment file (`.env`)
 
@@ -42,23 +42,30 @@ flutter build windows --release
 
 The compiled app bundle is written to `build\windows\x64\runner\Release\`.
 
-To build an installer with Inno Setup 6:
+## Build the Windows `.exe` installer
+
+Use `build_installer.bat` (compiles `Uninstall-AnymeZ-Full.exe`, fixes `inno_bundle` shortcut paths to `anymez.exe`, adds `CloseApplications=force` for in-place upgrades, and bundles `bin\`, `Shaders\`, and `yt-dlp\` when present):
 
 ```powershell
-dart run inno_bundle:build --release
+cmd /c "build_installer.bat"        # builds Flutter release + installer
+cmd /c "build_installer.bat noapp"  # reuses existing Release\ build
 ```
 
-### Optional external tools for portable releases
+Output is written to `build\windows\x64\installer\Release\AnymeZ-x86_64-<version>-Installer.exe`.
+
+> Keep `inno_bundle.id` in `pubspec.yaml` unchanged across releases so new `.exe` installers upgrade in place without losing user data.
+
+### Optional external tools
 
 The Windows downloader, clip recorder, and extra upscaler shaders look for these optional files (missing files are handled gracefully):
 
 - `ffmpeg.exe` in `bin\` beside the executable (or configured in **Settings > Downloads**)
 - `yt-dlp.exe` (with `_internal\`) in `yt-dlp\` beside the executable (or configured in **Settings > Downloads**)
-- D3D11-compatible `.glsl` / `.hook` shaders in `Documents\AnymeX\Shaders\` (or the path configured in Settings)
+- D3D11-compatible `.glsl` / `.hook` shaders in `Documents\AnymeZ\Shaders\` (or the path configured in Settings)
 
 ## Build with GitHub Actions
 
-The **Build and Release AnymeZ (Windows)** workflow (`.github/workflows/build.yml`) builds only Windows x64, produces `AnymeZ-Windows.zip` and an Inno Setup installer, and creates a GitHub Release when triggered by a `v*` tag.
+The **Build and Release AnymeZ (Windows)** workflow (`.github/workflows/build.yml`) is **manual-only (`workflow_dispatch`)** so bare CI builds never overwrite local full installers that bundle `bin\`, `Shaders\`, `yt-dlp\`, and dual uninstallers.
 
 1. In your fork on GitHub, open the **Actions** tab and enable workflows.
 2. Add any needed repository secrets under **Settings > Secrets and variables > Actions**:
@@ -67,12 +74,12 @@ The **Build and Release AnymeZ (Windows)** workflow (`.github/workflows/build.ym
    - `SIMKL_CLIENT_ID`, `SIMKL_CLIENT_SECRET` (Simkl login)
    - `CALLBACK_SCHEME`, `COMMENTS_BASE_URL` (same values as `.env`)
    - Missing login secrets simply leave those logins disabled; the Windows build still succeeds.
-3. Push a version tag like `v3.2.3-win.1`, or trigger **Actions > Build and Release AnymeZ (Windows) > Run workflow**.
+3. Trigger **Actions > Build and Release AnymeZ (Windows) > Run workflow** on `main`.
 
 ## Troubleshooting
 
-Run `flutter doctor` first to verify Flutter, Visual Studio C++ tooling, and Windows Developer Mode. If MSBuild reports locked DLLs while rebuilding, close any running instance of the app first.
+Run `flutter doctor` first to verify Flutter, Visual Studio C++ tooling, and Windows Developer Mode. If MSBuild reports locked DLLs while rebuilding, close any running `anymez.exe` instance first.
 
 ## Community
 
-For general AnymeX questions and upstream discussions, see the Discord and Telegram links in [README.md](./README.md#upstream-credits--community).
+See [README.md](./README.md#anymez-links-this-fork--ravendevx) for AnymeZ links and [README.md](./README.md#upstream-anymex-credits--links-original-project--ryanyuuki) for upstream AnymeX channels.
