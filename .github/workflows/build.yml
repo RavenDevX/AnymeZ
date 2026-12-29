@@ -3,6 +3,9 @@ on:
   push:
     tags:
       - "v*"
+      - "!v*-beta*"
+      - "!v*-alpha*"
+      - "!v*-rc*"
   workflow_dispatch:
 
 env:
