@@ -2,20 +2,24 @@
 
 AnymeZ targets **Windows 10 and Windows 11 (x64)**.
 
-## Download options
+## Download & Install
 
-Get the latest beta build from [GitHub Releases](https://github.com/RavenDevX/AnymeZ/releases):
+Get the latest Windows installer (`.exe`) from [GitHub Releases](https://github.com/RavenDevX/AnymeZ/releases):
 
-| Package | When to use it |
-| --- | --- |
-| **Windows Portable (ZIP)** | Extract anywhere and run without installing. Keep all DLLs and subfolders (`data\`, `bin\`, `yt-dlp\`, `Shaders\` if included) together. |
-| **Windows Installer (`.exe`)** | Standard setup wizard that installs AnymeZ, creates shortcuts, and includes both standard uninstall (keeps data) and **Uninstall AnymeZ (Full Clean)** (removes app and user data). |
+1. Download `AnymeZ-x86_64-<version>-Installer.exe`.
+2. Run the setup wizard. If Windows SmartScreen shows **"Unknown publisher"** (unsigned build), click **More info → Run anyway**.
+3. Launch **AnymeZ** from the Start Menu or Desktop shortcut.
 
-## Quick start (portable ZIP)
+The installer bundles `bin\` (FFmpeg), `Shaders\`, and `yt-dlp\` automatically.
 
-1. Download the Windows ZIP archive from the latest release.
-2. Extract the entire archive to a regular folder (do not launch the app from inside the ZIP viewer).
-3. Run `anymez.exe` inside the extracted folder.
+## Updating
+
+Download and run the newer `AnymeZ-x86_64-<version>-Installer.exe` — it closes any running `anymez.exe` instance, upgrades the app in place, and keeps all your data.
+
+## Uninstalling (Two Modes)
+
+- **Uninstall AnymeZ** (Windows **Settings → Apps** or Start Menu): removes the app files and keeps your user data (`Documents\AnymeZ\` and `%APPDATA%\com.example\AnymeZ`).
+- **Uninstall AnymeZ (Full Clean)** (Start Menu or install folder): prompts for confirmation, then removes the app and all AnymeZ data (`Documents\AnymeZ\`, `%APPDATA%\com.example\AnymeZ`, and WebView2 cache).
 
 ## Requirements
 

@@ -27,11 +27,11 @@
 
 <div align="center">
   <p>
-    <a href="https://github.com/RavenDevX/AnymeZ/releases"><img src="https://img.shields.io/github/v/release/RavenDevX/AnymeZ?include_prereleases&color=white&labelColor=black&display_name=tag&style=for-the-badge&label=Latest%20Beta" alt="Latest Beta Release"></a>
+    <a href="https://github.com/RavenDevX/AnymeZ/releases"><img src="https://img.shields.io/github/v/release/RavenDevX/AnymeZ?color=white&labelColor=black&display_name=tag&style=for-the-badge&label=Latest%20Release" alt="Latest Release"></a>
   </p>
 </div>
 
-See the [Installation Guide](./INSTALLATION.md) for portable ZIP and installer steps, Windows requirements, and local data paths.
+See the [Installation Guide](./INSTALLATION.md) for Windows installer steps, requirements, and local data paths.
 
 ## Preview
 

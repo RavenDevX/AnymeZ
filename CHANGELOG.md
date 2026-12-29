@@ -3,8 +3,7 @@
 Windows x64 build of **AnymeZ**, a Windows-focused fork of [AnymeX](https://github.com/RyanYuuki/AnymeX) (based on `v3.2.4`).
 
 ## Quick Start
-- **Portable ZIP:** Extract the entire archive to a folder (do not run from inside the ZIP viewer) and launch `anymez.exe`, keeping all DLLs and subfolders (`data\`, `bin\`, `yt-dlp\`, `Shaders\`) together.
-- **Installer (`.exe`):** Run the setup wizard. Use standard **Uninstall AnymeZ** to keep your data, or **Uninstall AnymeZ (Full Clean)** to remove the app and all AnymeZ data (`Documents\AnymeZ\`, `%APPDATA%\com.example\AnymeZ`, and WebView2 cache).
+- **Installer (`AnymeZ-x86_64-1.1.0-Installer.exe`):** Run the setup wizard. Future `.exe` releases upgrade in place while keeping your data. Use standard **Uninstall AnymeZ** to keep your data, or **Uninstall AnymeZ (Full Clean)** to remove the app and all AnymeZ data (`Documents\AnymeZ\`, `%APPDATA%\com.example\AnymeZ`, and WebView2 cache).
 
 ## What's New in v1.1.0+2
 - Merged upstream **AnymeX `v3.2.4`** updates.
