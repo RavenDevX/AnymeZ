@@ -27,7 +27,7 @@
 
 <div align="center">
   <p>
-    <a href="https://github.com/blackravenbackup-design/AnymeZ/releases/latest"><img src="https://img.shields.io/github/v/release/blackravenbackup-design/AnymeZ?color=white&labelColor=black&display_name=tag&style=for-the-badge&label=Latest%20Release" alt="Latest Release"></a>
+    <a href="https://github.com/blackravenbackup-design/AnymeZ/releases"><img src="https://img.shields.io/github/v/release/blackravenbackup-design/AnymeZ?include_prereleases&color=white&labelColor=black&display_name=tag&style=for-the-badge&label=Latest%20Beta" alt="Latest Beta Release"></a>
   </p>
 </div>
 

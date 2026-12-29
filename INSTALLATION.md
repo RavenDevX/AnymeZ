@@ -4,7 +4,7 @@ AnymeZ targets **Windows 10 and Windows 11 (x64)**.
 
 ## Download options
 
-Get the latest build from [GitHub Releases](https://github.com/blackravenbackup-design/AnymeZ/releases/latest):
+Get the latest beta build from [GitHub Releases](https://github.com/blackravenbackup-design/AnymeZ/releases):
 
 | Package | When to use it |
 | --- | --- |
