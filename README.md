@@ -36,9 +36,9 @@ See the [Installation Guide](./INSTALLATION.md) for portable ZIP and installer s
 ## Preview
 
 <p align="center">
-  <img src="github_assets/desktop/preview_1.png" width="100%" alt="Desktop interface preview from upstream AnymeX">
+  <img src="github_assets/desktop/preview_1.jpg" width="100%" alt="AnymeZ desktop interface preview">
   <br>
-  <sub>Desktop interface preview from upstream AnymeX. Updated AnymeZ screenshots will be added after the next release.</sub>
+  <sub>AnymeZ on Windows</sub>
 </p>
 
 ## Windows Features
