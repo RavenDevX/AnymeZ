@@ -22,7 +22,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
 
 class UpdateManager {
-  static const String forkRepoSlug = 'blackravenbackup-design/AnymeZ';
+  static const String forkRepoSlug = 'RavenDevX/AnymeZ';
   static const String _stableRepoUrl =
       'https://api.github.com/repos/$forkRepoSlug/releases/latest';
   static const String _releasesListUrl =

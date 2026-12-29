@@ -122,8 +122,9 @@ const List<_AddedFeatureItem> _windowsForkFeatures = [
 ];
 
 const String _upstreamRepoUrl = 'https://github.com/RyanYuuki/AnymeX';
-const String _forkRepoUrl = 'https://github.com/blackravenbackup-design/AnymeZ';
-const String _forkMaintainerUrl = 'https://github.com/blackravenbackup-design';
+const String _forkRepoUrl = 'https://github.com/RavenDevX/AnymeZ';
+const String _forkMaintainerUrl = 'https://github.com/RavenDevX';
+const String _forkTelegramBugReportUrl = 'https://t.me/c/5836852566/1';
 const String _upstreamBaseVersion = 'v3.2.3+45';
 
 class AboutPage extends StatefulWidget {
@@ -216,7 +217,7 @@ class _AboutPageState extends State<AboutPage> {
                                     ),
                                     title: 'Windows Fork Maintainer',
                                     subtitle:
-                                        'RAVEN (blackravenbackup-design) · Windows features, fixes, and builds.',
+                                        'RAVEN (RavenDevX) · Windows features, fixes, and builds.',
                                     trailing: IconButton(
                                       onPressed: () async {
                                         await launchUrlHelper(_forkRepoUrl);
@@ -344,7 +345,7 @@ class _AboutPageState extends State<AboutPage> {
                             leading: const Icon(HugeIcons.strokeRoundedGithub),
                             title: 'AnymeZ GitHub',
                             subtitle:
-                                'Windows fork source code and releases (blackravenbackup-design/AnymeZ)',
+                                'Windows fork source code and releases (RavenDevX/AnymeZ)',
                           ),
                           CustomListTile(
                             onTap: () async {
@@ -354,6 +355,15 @@ class _AboutPageState extends State<AboutPage> {
                             title: 'AnymeZ Issues',
                             subtitle:
                                 'Report bugs or request Windows fork features',
+                          ),
+                          CustomListTile(
+                            onTap: () async {
+                              await launchUrlHelper(_forkTelegramBugReportUrl);
+                            },
+                            leading: const Icon(Icons.send_rounded),
+                            title: 'AnymeZ Bug Reports (Telegram)',
+                            subtitle:
+                                'Report bugs on Telegram (group members only)',
                           ),
                           CustomListTile(
                             onTap: () async {
@@ -437,7 +447,7 @@ class _AboutPageState extends State<AboutPage> {
                             leading: const Icon(Icons.system_update),
                             title: context.l10n.checkForUpdates,
                             subtitle:
-                                'Checks AnymeZ releases on blackravenbackup-design/AnymeZ',
+                                'Checks AnymeZ releases on RavenDevX/AnymeZ',
                           ),
                           CustomListTile(
                             leading: const Icon(Iconsax.toggle_on),

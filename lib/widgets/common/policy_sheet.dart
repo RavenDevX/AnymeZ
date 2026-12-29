@@ -23,7 +23,7 @@ Future<void> showPolicySheet(BuildContext context, PolicyType type) async {
 
   try {
     const String forkUrl =
-        'https://raw.githubusercontent.com/blackravenbackup-design/AnymeZ/main/TOS.md';
+        'https://raw.githubusercontent.com/RavenDevX/AnymeZ/main/TOS.md';
     const String upstreamUrl =
         'https://raw.githubusercontent.com/RyanYuuki/AnymeX/master/TOS.md';
 

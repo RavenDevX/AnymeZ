@@ -219,7 +219,7 @@ We may update these Terms of Service and Disclaimer from time to time. Changes w
 
 ## Contact Us
 For issues specific to this Windows fork:
-- **GitHub Issues**: [AnymeZ Issues](https://github.com/blackravenbackup-design/AnymeZ/issues)
+- **GitHub Issues**: [AnymeZ Issues](https://github.com/RavenDevX/AnymeZ/issues)
 
 For upstream AnymeX inquiries and community channels:
 - **Email**: [rehank220358@gmail.com](mailto:rehank220358@gmail.com)

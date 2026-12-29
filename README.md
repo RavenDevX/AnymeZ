@@ -3,8 +3,8 @@
 
   <p align="center">
     <img src="https://img.shields.io/badge/platform-windows%20x64-06599d?color=white&labelColor=black&style=for-the-badge" alt="Platform: Windows x64">
-    <a href="https://github.com/blackravenbackup-design/AnymeZ/releases"><img src="https://img.shields.io/github/downloads/blackravenbackup-design/AnymeZ/total?color=white&labelColor=black&label=Downloads&style=for-the-badge" alt="GitHub Downloads"></a>
-    <a href="https://github.com/blackravenbackup-design/AnymeZ/stargazers"><img src="https://img.shields.io/github/stars/blackravenbackup-design/AnymeZ?color=white&labelColor=black&style=for-the-badge" alt="GitHub Stars"></a>
+    <a href="https://github.com/RavenDevX/AnymeZ/releases"><img src="https://img.shields.io/github/downloads/RavenDevX/AnymeZ/total?color=white&labelColor=black&label=Downloads&style=for-the-badge" alt="GitHub Downloads"></a>
+    <a href="https://github.com/RavenDevX/AnymeZ/stargazers"><img src="https://img.shields.io/github/stars/RavenDevX/AnymeZ?color=white&labelColor=black&style=for-the-badge" alt="GitHub Stars"></a>
   </p>
 </div>
 
@@ -12,7 +12,7 @@
 
 > [!NOTE]
 > **Status: Beta — now working (with some known issues).**
-> The app is now working on Windows x64, though some bugs and rough edges still exist. Please report bugs via [Telegram](https://t.me/c/5836852566/1) or [GitHub Issues](https://github.com/blackravenbackup-design/AnymeZ/issues/new/choose).
+> The app is now working on Windows x64, though some bugs and rough edges still exist. Please report bugs via [Telegram](https://t.me/c/5836852566/1) or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose).
 
 **AnymeZ** is a Windows-focused fork of [AnymeX](https://github.com/RyanYuuki/AnymeX) built with Flutter. It tracks anime, manga, and novels through [AniList](https://anilist.co/) and [MyAnimeList](https://myanimelist.net/), and tracks movies and TV shows through [Simkl](https://simkl.com/) and [Trakt](https://trakt.tv/).
 
@@ -27,7 +27,7 @@
 
 <div align="center">
   <p>
-    <a href="https://github.com/blackravenbackup-design/AnymeZ/releases"><img src="https://img.shields.io/github/v/release/blackravenbackup-design/AnymeZ?include_prereleases&color=white&labelColor=black&display_name=tag&style=for-the-badge&label=Latest%20Beta" alt="Latest Beta Release"></a>
+    <a href="https://github.com/RavenDevX/AnymeZ/releases"><img src="https://img.shields.io/github/v/release/RavenDevX/AnymeZ?include_prereleases&color=white&labelColor=black&display_name=tag&style=for-the-badge&label=Latest%20Beta" alt="Latest Beta Release"></a>
   </p>
 </div>
 
@@ -60,7 +60,7 @@ Beyond upstream AnymeX tracking and reader features, this build focuses on Windo
 - [Installation Guide](./INSTALLATION.md) for Windows setup and requirements
 - [Development Guide](./DEVELOPMENT.md) for building from source and running the Windows GitHub Actions workflow
 - [Terms of Service and Privacy Statement](./TOS.md)
-- **Bug Reports:** [Telegram](https://t.me/c/5836852566/1) *(private group link — members only)* or [GitHub Issues](https://github.com/blackravenbackup-design/AnymeZ/issues/new/choose)
+- **Bug Reports:** [Telegram](https://t.me/c/5836852566/1) *(private group link — members only)* or [GitHub Issues](https://github.com/RavenDevX/AnymeZ/issues/new/choose)
 
 ## Visitors
 
