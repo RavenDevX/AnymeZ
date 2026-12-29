@@ -1,5 +1,5 @@
 name: 🐛 Issue Report
-description: Report a bug or problem in AnymeZ (Windows)
+description: Report a bug or problem in AnymeZ (Windows) — or use Telegram (https://t.me/c/5836852566/1)
 labels: [bug]
 body:
   - type: textarea
@@ -52,7 +52,7 @@ body:
       label: AnymeZ Version
       description: Specify the version of AnymeZ in which the issue occurred.
       placeholder: |
-        Example: "3.2.3"
+        Example: "v1.0.1-beta"
     validations:
       required: true
 
@@ -91,7 +91,7 @@ body:
       options:
         - label: I have searched existing issues to confirm this is not a duplicate.
           required: true
-        - label: I am using the **[latest](https://github.com/blackravenbackup-design/AnymeZ/releases/latest)** version of AnymeZ. If not, I have provided a reason for not updating.
+        - label: I am using the **[latest](https://github.com/blackravenbackup-design/AnymeZ/releases)** version of AnymeZ. If not, I have provided a reason for not updating.
           required: true
         - label: If this is an issue with an extension, I should be opening an issue in the extension's repository. [Will Close This Issue Automatically]
           required: false
