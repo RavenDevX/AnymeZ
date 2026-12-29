@@ -54,11 +54,10 @@ Based on upstream AnymeX `v3.2.4`, AnymeZ focuses on Windows x64 and adds:
 - Unobstructed live preview when adjusting Color & Shaders (dark overlay scrim removed and controls auto-hidden while open)
 - Subtitle handling improvements including header-aware fetching, UTF-8/Latin-1/WebVTT normalization, English-first track ranking, and automatic subtitle toggle by audio language
 - 30-second background next-episode preloader and desktop mini-player (PiP) when leaving playback
-- Browser-style Back/Forward navigation history, mouse side-button navigation, and a pinned sidebar Settings button
+- Browser-style Back/Forward navigation history and mouse side-button navigation
 - Quick list navigation controls (auto-scroll to active item, Go to Top, jump-to-entry modal, Go to Bottom, and Episode Range defaulting to **All**)
-- Light, OLED, and Liquid Mode fixes, faithful custom and monochrome colors, and a 50% to 150% theme brightness slider
 - Desktop runtime fixes (automatic extension bridge initialization, saved Aniyomi repo hydration, and Downloads sidebar icon contrast)
-- Redesigned desktop **About** and **Donate & Support** pages with centered layout, offline avatar fallback, and clear upstream attribution
+- Redesigned desktop **About** page with centered layout, offline avatar fallback, and clear upstream attribution
 
 ## Documentation
 

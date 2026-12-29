@@ -11,7 +11,7 @@ Windows x64 build of **AnymeZ**, a Windows-focused fork of [AnymeX](https://gith
 - Added Windows installer support (`inno_bundle` / Inno Setup) with **dual uninstallers** (standard keep-data and Full Clean).
 - Moved Windows user data folder to **`Documents\AnymeZ\`**.
 - Renamed Windows executable to **`anymez.exe`** and updated maintainer links to **`RavenDevX/AnymeZ`**.
-- Updated **About** and **Donate & Support** pages for desktop (centered layout, offline avatar fallback, clear upstream attribution, and public Telegram link).
+- Updated **About** page for desktop (centered layout, offline avatar fallback, clear upstream attribution, and public Telegram link) and removed upstream donation UI/popups.
 - Defaulted **Episode Range** dropdown to **All** and fixed `Color & Shaders` live preview (removed dark overlay scrim and auto-hide controls while open).
 - Fixed guest MyAnimeList browsing (Tenrai fallback when `MAL_CLIENT_ID` is unset), Downloads sidebar icon contrast, automatic desktop extension bridge initialization, and saved Aniyomi repo hydration.
 - Fixed Windows font-change crash guard (`flutter_window.cpp`) and clean update-version display in the update sheet.
@@ -22,7 +22,6 @@ Windows x64 build of **AnymeZ**, a Windows-focused fork of [AnymeX](https://gith
 - Expanded D3D11 video shaders (Anime4K Ultra, denoise pre-pass, and 10 bundled shaders in `Shaders\`).
 - Subtitle handling improvements (header-aware fetching, UTF-8/Latin-1/WebVTT normalization, English-first ranking, audio-language auto policy).
 - 30-second background next-episode preloader, desktop mini-player (PiP), Back/Forward history, mouse side buttons, and quick list jump controls (`Go to Top`, `Go to EP`, `Go to Bottom`).
-- Light, OLED, and Liquid Mode fixes, faithful custom/monochrome colors, 50% to 150% brightness slider, and pinned Settings button.
 
 ## Bug Reports & Updates
 - Telegram: https://t.me/AnymeZ/1

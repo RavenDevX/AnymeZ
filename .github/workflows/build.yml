@@ -1,11 +1,7 @@
 name: Build and Release AnymeZ (Windows)
+# Manual trigger only so bare CI builds never overwrite local installers
+# that bundle bin/ (FFmpeg), Shaders/, yt-dlp/, and dual uninstallers.
 on:
-  push:
-    tags:
-      - "v*"
-      - "!v*-beta*"
-      - "!v*-alpha*"
-      - "!v*-rc*"
   workflow_dispatch:
 
 env:
