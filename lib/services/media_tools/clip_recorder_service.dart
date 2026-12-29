@@ -96,11 +96,17 @@ class ClipRecorderService {
   }
 
   static bool _isHlsUrl(String source) {
-    final lower = source.trim().toLowerCase();
+    final raw = source.trim();
+    String decoded = raw;
+    try {
+      decoded = Uri.decodeFull(raw);
+    } catch (_) {}
+    final lower = raw.toLowerCase();
+    final decodedLower = decoded.toLowerCase();
     final pathOnly = Uri.tryParse(lower)?.path ?? lower;
-    return pathOnly.endsWith('.m3u8') ||
-        pathOnly.contains('.m3u8') ||
-        lower.contains('m3u8');
+    return pathOnly.contains('.m3u8') ||
+        lower.contains('m3u8') ||
+        decodedLower.contains('.m3u8');
   }
 
   static Future<File?> _prepareExternalSubtitleFile(
@@ -189,7 +195,14 @@ class ClipRecorderService {
         '-ss',
         startStamp,
         if (headersArg.isNotEmpty) ...['-headers', headersArg],
-        if (isHls) ...['-allowed_extensions', 'ALL'],
+        if (isHls) ...[
+          '-extension_picky',
+          '0',
+          '-allowed_extensions',
+          'ALL',
+          '-allowed_segment_extensions',
+          'ALL',
+        ],
         '-i',
         sourceUrlOrPath,
         '-t',
@@ -211,7 +224,14 @@ class ClipRecorderService {
       '-ss',
       startStamp,
       if (headersArg.isNotEmpty) ...['-headers', headersArg],
-      if (isHls) ...['-allowed_extensions', 'ALL'],
+      if (isHls) ...[
+        '-extension_picky',
+        '0',
+        '-allowed_extensions',
+        'ALL',
+        '-allowed_segment_extensions',
+        'ALL',
+      ],
       '-i',
       sourceUrlOrPath,
       '-t',
@@ -303,7 +323,7 @@ class ClipRecorderService {
           if (ffmpegDir != null) ...['--ffmpeg-location', ffmpegDir],
           if (isHls) ...[
             '--downloader-args',
-            'ffmpeg_i:-allowed_extensions ALL',
+            'ffmpeg_i:-extension_picky 0 -allowed_extensions ALL -allowed_segment_extensions ALL',
           ],
           '--downloader-args',
           'ffmpeg_o:-map_chapters -1 -sn -dn -movflags +faststart',

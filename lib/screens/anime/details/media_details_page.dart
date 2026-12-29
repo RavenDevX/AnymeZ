@@ -1116,11 +1116,7 @@ class _MediaDetailsPageState extends State<MediaDetailsPage>
                 }
                 return KeyedSubtree(
                   key: const ValueKey('media_staff'),
-                  child: ReusableCarousel(
-                    data: mediaData.staff!,
-                    title: context.l10n.staff,
-                    variant: DataVariant.staff,
-                  ).bottomSpacing(16),
+                  child: buildStaffSection(context, mediaData),
                 );
               }),
             ),

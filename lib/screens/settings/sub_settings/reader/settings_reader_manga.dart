@@ -4,6 +4,7 @@ import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_section_builder.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tile.dart';
+import 'package:anymex/widgets/common/media_entry_tiles/media_entry_tile_themes.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/non_widgets/reusable_checkmark.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ class _SettingsReaderMangaState extends State<SettingsReaderManga> {
   int _mangaFilterQuality = ReaderKeys.imageFilterQuality.get<int>(2);
   bool _mangaSpacedPages = ReaderKeys.spacedPages.get<bool>(false);
   bool _mangaPageIndicator = ReaderKeys.showPageIndicator.get<bool>(false);
+  bool _mangaCommentsButton = ReaderKeys.showCommentsButton.get<bool>(true);
   bool _mangaCropBorders = ReaderKeys.cropImages.get<bool>(false);
   bool _mangaFitToScreen = ReaderKeys.fitToScreen.get<bool>(false);
   bool _mangaKeepScreenOn = ReaderKeys.keepScreenOn.get<bool>(true);
@@ -130,10 +132,9 @@ class _SettingsReaderMangaState extends State<SettingsReaderManga> {
   void _showChapterStyleDialog() {
     showSelectionDialog<String>(
       title: context.l10n.chapterTileStyle,
-      items: const ['compact', 'detailed'],
+      items: MediaEntryTileTheme.values.map((t) => t.name).toList(),
       selectedItem: settings.chapterStyleRx,
-      getTitle: (value) =>
-          value == 'compact' ? 'Compact' : 'Detailed (Classic)',
+      getTitle: (value) => MediaEntryTileTheme.fromId(value).displayName,
       onItemSelected: (value) {
         setState(() {
           settings.chapterStyle = value;
@@ -258,9 +259,8 @@ class _SettingsReaderMangaState extends State<SettingsReaderManga> {
                     () => AnymeXTile(
                       icon: Icons.list_alt_rounded,
                       title: context.l10n.chapterTileStyle,
-                      subtitle: settings.chapterStyle == 'compact'
-                          ? 'Compact'
-                          : 'Detailed (Classic)',
+                      subtitle: MediaEntryTileTheme.fromId(settings.chapterStyle)
+                          .displayName,
                       onTap: _showChapterStyleDialog,
                     ),
                   ),
@@ -273,6 +273,16 @@ class _SettingsReaderMangaState extends State<SettingsReaderManga> {
                       ReaderKeys.showPageIndicator,
                       value,
                       () => _mangaPageIndicator = value,
+                    ),
+                  ),
+                  AnymeXTile.toggle(
+                    icon: Icons.forum_rounded,
+                    title: context.l10n.comments,
+                    value: _mangaCommentsButton,
+                    onChanged: (value) => _setReaderBool(
+                      ReaderKeys.showCommentsButton,
+                      value,
+                      () => _mangaCommentsButton = value,
                     ),
                   ),
                   AnymeXTile.toggle(

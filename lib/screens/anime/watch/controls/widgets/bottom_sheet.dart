@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:anymex/database/isar_models/episode.dart';
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/screens/anime/watch/player/base_player.dart';
-import 'package:anymex/screens/anime/widgets/episode/styles/compact_style.dart';
+import 'package:anymex/screens/anime/widgets/episode/episode_style_registry.dart';
 import 'package:anymex/utils/language.dart';
 import 'package:anymex/utils/string_extensions.dart';
 import 'package:anymex/utils/theme_extensions.dart';
@@ -549,11 +549,11 @@ class PlayerBottomSheets {
       selectedIndex: currentIndex < 0 ? 0 : currentIndex,
       onItemSelected: (index) {
         if (index == 0) {
-          controller.setAudioTrack(AudioTrack.auto(), userInitiated: true);
+          controller.setAudioTrack(AudioTrack.auto());
           controller.selectedAudioTrack.value = AudioTrack.auto();
         } else {
           final selectedTrack = filteredTracks[index - 1];
-          controller.setAudioTrack(selectedTrack, userInitiated: true);
+          controller.setAudioTrack(selectedTrack);
           controller.selectedAudioTrack.value = selectedTrack;
         }
         Get.back(result: index);
@@ -674,20 +674,26 @@ class PlayerBottomSheets {
             }
           }
 
-          return CompactEpisodeWidget(
-            episode: episode,
-            isSelected: isSelected,
-            isWatched: isWatched,
-            progress: progress,
-            media: controller.anilistData,
-            onTap: () => controller.changeEpisode(episode),
+          return EpisodeStyleRegistry.activeStyle.builder(
+            context,
+            episode,
+            isSelected,
+            isWatched,
+            progress,
+            controller.anilistData,
+            () => controller.changeEpisode(episode),
+            null,
           );
         },
       ),
     );
   }
 
-  static void showLoader() {
+  static void showLoader({
+    RxString? statusText,
+    RxBool? canSkip,
+    VoidCallback? onSkip,
+  }) {
     Get.bottomSheet(
       PopScope(
         canPop: false,
@@ -696,14 +702,43 @@ class PlayerBottomSheets {
           child: Container(
             width: double.infinity,
             color: Get.theme.colorScheme.surface,
-            child: const Column(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(height: 32),
-                ExpressiveLoadingIndicator(),
-                SizedBox(height: 24),
-                _LoaderContent(),
-                SizedBox(height: 24),
+                const SizedBox(height: 32),
+                const ExpressiveLoadingIndicator(),
+                if (statusText != null) ...[
+                  const SizedBox(height: 16),
+                  Obx(() {
+                    final text = statusText.value;
+                    if (text.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: AnymeXText(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: Get.theme.textTheme.bodyMedium?.copyWith(
+                          color: Get.theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+                if (canSkip != null && onSkip != null)
+                  Obx(() {
+                    if (!canSkip.value) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: TextButton.icon(
+                        onPressed: onSkip,
+                        icon: const Icon(Icons.skip_next_rounded),
+                        label: const AnymeXText('Skip loading'),
+                      ),
+                    );
+                  }),
+                const SizedBox(height: 24),
+                const _LoaderContent(),
+                const SizedBox(height: 24),
               ],
             ),
           ),

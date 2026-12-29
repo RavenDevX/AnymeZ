@@ -12,6 +12,7 @@ import 'package:anymex/models/custom_card_style.dart';
 import 'package:anymex/models/player/player_adaptor.dart';
 import 'package:anymex/models/ui/ui_adaptor.dart';
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
+import 'package:anymex/screens/onboarding/onboarding_screen.dart';
 import 'package:anymex/screens/onboarding/welcome_dialog.dart';
 import 'package:anymex/utils/function.dart';
 import 'package:anymex/utils/logger.dart';
@@ -52,7 +53,8 @@ class Settings extends GetxController {
   final overrideSliderThemeRx = false.obs;
   final mediaIndicatorThemeRx = 'default'.obs;
   final readerControlThemeRx = 'default'.obs;
-  final chapterStyleRx = 'compact'.obs;
+  final chapterStyleRx = 'expressive'.obs;
+  final entryTileModeRx = 'detailed'.obs;
   late final Rx<CardCustomization> customCardStyleRx;
 
   CardCustomization get customCardStyle => customCardStyleRx.value;
@@ -216,7 +218,8 @@ class Settings extends GetxController {
         : 'default';
     readerControlThemeRx.value =
         ReaderKeys.readerControlTheme.get<String>('default');
-    chapterStyleRx.value = ReaderKeys.chapterStyle.get<String>('compact');
+    chapterStyleRx.value = ReaderKeys.chapterStyle.get<String>('expressive');
+    entryTileModeRx.value = PlayerUiKeys.entryTileMode.get<String>('detailed');
     progressSliderStyleRx.value =
         PlayerUiKeys.progressSliderStyle.get<String>('defaultm3');
     overrideSliderThemeRx.value =
@@ -720,7 +723,7 @@ class Settings extends GetxController {
 
   void showWelcomeDialog(BuildContext context) {
     if (General.isFirstTime.get<bool>(true)) {
-      showWelcomeDialogg(context);
+      OnboardingScreen.show(context);
       return;
     }
 
@@ -803,10 +806,29 @@ class Settings extends GetxController {
     UISettingsKeys.carouselStyle.set(value);
   }
 
+  bool get useArtworkFetcher => _getUISetting((s) => s.useArtworkFetcher);
+  set useArtworkFetcher(bool value) {
+    uiSettings.update((s) => s?.useArtworkFetcher = value);
+    UISettingsKeys.useArtworkFetcher.set(value);
+  }
+
   int get navBarStyle => _getUISetting((s) => s.navBarStyle);
   set navBarStyle(int value) {
     uiSettings.update((s) => s?.navBarStyle = value);
     UISettingsKeys.navBarStyle.set(value);
+  }
+
+  bool get navBarCollapseAnimation =>
+      _getUISetting((s) => s.navBarCollapseAnimation);
+  set navBarCollapseAnimation(bool value) {
+    uiSettings.update((s) => s?.navBarCollapseAnimation = value);
+    UISettingsKeys.navBarCollapseAnimation.set(value);
+  }
+
+  int get seasonalEffect => _getUISetting((s) => s.seasonalEffect);
+  set seasonalEffect(int value) {
+    uiSettings.update((s) => s?.seasonalEffect = value);
+    UISettingsKeys.seasonalEffect.set(value);
   }
 
   int get tileStyle => _getUISetting((s) => s.tileStyle);
@@ -1323,9 +1345,15 @@ class Settings extends GetxController {
     ReaderKeys.chapterStyle.set(value);
   }
 
-  int get subtitleOutlineWidth =>
+  String get entryTileMode => entryTileModeRx.value;
+  set entryTileMode(String value) {
+    entryTileModeRx.value = value;
+    PlayerUiKeys.entryTileMode.set(value);
+  }
+
+  double get subtitleOutlineWidth =>
       _getPlayerSetting((s) => s.subtitleOutlineWidth);
-  set subtitleOutlineWidth(int value) {
+  set subtitleOutlineWidth(double value) {
     playerSettings.update((s) => s?.subtitleOutlineWidth = value);
     PlayerSettingsKeys.subtitleOutlineWidth.set(value);
   }
@@ -1358,6 +1386,13 @@ class Settings extends GetxController {
   set autoSkipFiller(bool value) {
     playerSettings.update((s) => s?.autoSkipFiller = value);
     PlayerSettingsKeys.autoSkipFiller.set(value);
+  }
+
+  bool get autoPlayNextEpisode =>
+      _getPlayerSetting((s) => s.autoPlayNextEpisode);
+  set autoPlayNextEpisode(bool value) {
+    playerSettings.update((s) => s?.autoPlayNextEpisode = value);
+    PlayerSettingsKeys.autoPlayNextEpisode.set(value);
   }
 
   bool get enableAniSkip => _getPlayerSetting((s) => s.enableAniSkip);

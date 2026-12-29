@@ -167,7 +167,12 @@ class _WindowListener extends WindowListener {
       try {
         await windowManager.setPreventClose(false);
       } catch (_) {}
-      await windowManager.destroy();
+      // Schedule WM_CLOSE after the current method-channel callback unwinds;
+      // calling windowManager.destroy() inline on window_manager 0.4.3 causes
+      // an access violation in flutter_windows.dll (flutter_windows_view.cc:873).
+      Future<void>.delayed(const Duration(milliseconds: 50), () {
+        windowManager.close();
+      });
     }
   }
 }

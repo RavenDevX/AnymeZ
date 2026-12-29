@@ -70,6 +70,7 @@ class EpisodeListBuilder extends StatefulWidget {
     this.onSeasonSelected,
     this.onSettingsTap,
     this.jumpController,
+    this.onEpisodeOpened,
   });
 
   final List<Episode> episodeList;
@@ -81,6 +82,7 @@ class EpisodeListBuilder extends StatefulWidget {
   final ValueChanged<XSeason>? onSeasonSelected;
   final VoidCallback? onSettingsTap;
   final EpisodeJumpController? jumpController;
+  final ValueChanged<Episode>? onEpisodeOpened;
 
   static Future<void> showServerSheet(
     BuildContext context, {

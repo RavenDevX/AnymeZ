@@ -176,7 +176,7 @@ class _ReaderPageActionsSheet extends StatelessWidget {
         }
 
         final path = downloadPath ?? '.';
-        final saveDir = Directory('$path/AnymeX');
+        final saveDir = Directory('$path/AnymeZ');
         if (!await saveDir.exists()) {
           await saveDir.create(recursive: true);
         }

@@ -385,7 +385,7 @@ class PlayerShaders {
       }
     }
     final documentsDir = await getAppDocumentsDirectory();
-    final dir = Directory('${documentsDir.path}/AnymeX');
+    final dir = Directory('${documentsDir.path}/AnymeZ');
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
@@ -527,11 +527,16 @@ class PlayerShaders {
       if (!await configFile.exists()) {
         try {
           final oldDocsDir = await getAppDocumentsDirectory();
-          final oldFile = File('${oldDocsDir.path}/AnymeX/mpv/mpv.conf');
-          if (await oldFile.exists()) {
-            final content = await oldFile.readAsString();
-            await configFile.writeAsString(content);
-            return true;
+          final legacyCandidates = [
+            File('${oldDocsDir.path}/AnymeX/mpv.conf'),
+            File('${oldDocsDir.path}/AnymeX/mpv/mpv.conf'),
+          ];
+          for (final oldFile in legacyCandidates) {
+            if (await oldFile.exists()) {
+              final content = await oldFile.readAsString();
+              await configFile.writeAsString(content);
+              return true;
+            }
           }
         } catch (_) {}
         await configFile.writeAsString('');

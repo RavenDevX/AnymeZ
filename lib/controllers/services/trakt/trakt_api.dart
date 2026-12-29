@@ -80,6 +80,9 @@ class TraktApi {
             body: body != null ? jsonEncode(body) : null,
           );
           break;
+        case 'DELETE':
+          response = await _client.delete(uri, headers: headers);
+          break;
         case 'GET':
         default:
           response = await _client.get(uri, headers: headers);
@@ -215,7 +218,7 @@ class TraktApi {
       requiresAuth: true,
     );
     if (json is! List) return [];
-    return json
+    final items = json
         .whereType<Map<String, dynamic>>()
         .map((e) => TraktModels.trackedFromWatchlistItem(
               e,
@@ -225,6 +228,7 @@ class TraktApi {
               userAvatar: userAvatar,
             ))
         .toList();
+    return _hydrateMissingPosters(items, isMovie: isMovie);
   }
 
   Future<List<TrackedMedia>> fetchWatched({
@@ -240,7 +244,7 @@ class TraktApi {
       requiresAuth: true,
     );
     if (json is! List) return [];
-    return json
+    final items = json
         .whereType<Map<String, dynamic>>()
         .map((e) => TraktModels.trackedFromWatchlistItem(
               e,
@@ -248,8 +252,70 @@ class TraktApi {
               watchingStatus: isMovie ? 'COMPLETED' : 'CURRENT',
               userName: userName,
               userAvatar: userAvatar,
+              progress: _extractWatchedProgress(e, isMovie: isMovie),
             ))
         .toList();
+    return _hydrateMissingPosters(items, isMovie: isMovie);
+  }
+
+  int _extractWatchedProgress(
+    Map<String, dynamic> item, {
+    required bool isMovie,
+  }) {
+    if (isMovie) {
+      final plays = (item['plays'] as num?)?.toInt() ?? 1;
+      return plays > 0 ? 1 : 0;
+    }
+    final seasons = item['seasons'];
+    if (seasons is List && seasons.isNotEmpty) {
+      int regularCount = 0;
+      int specialsCount = 0;
+      for (final s in seasons) {
+        if (s is! Map) continue;
+        final seasonNum = (s['number'] as num?)?.toInt();
+        final episodes = s['episodes'];
+        final count = episodes is List ? episodes.length : 0;
+        if (seasonNum == 0) {
+          specialsCount += count;
+        } else {
+          regularCount += count;
+        }
+      }
+      if (regularCount > 0) return regularCount;
+      if (specialsCount > 0) return specialsCount;
+    }
+    return (item['plays'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<List<TrackedMedia>> _hydrateMissingPosters(
+    List<TrackedMedia> items, {
+    required bool isMovie,
+  }) async {
+    final missingIndices = <int>[];
+    for (int i = 0; i < items.length; i++) {
+      final poster = items[i].poster ?? '';
+      final id = items[i].id ?? '';
+      if (poster.isEmpty && id.isNotEmpty) {
+        missingIndices.add(i);
+      }
+    }
+    if (missingIndices.isEmpty) return items;
+
+    const batchSize = 6;
+    for (int i = 0; i < missingIndices.length; i += batchSize) {
+      final batch = missingIndices.sublist(
+        i,
+        (i + batchSize).clamp(0, missingIndices.length),
+      );
+      await Future.wait(batch.map((idx) async {
+        final item = items[idx];
+        final details = await fetchDetails(item.id!, isMovie: isMovie);
+        if (details != null && details.poster.isNotEmpty) {
+          item.poster = details.poster;
+        }
+      }));
+    }
+    return items;
   }
 
   Future<bool> syncWatchlist({
@@ -293,6 +359,130 @@ class TraktApi {
           },
         ],
       },
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<Map<String, dynamic>?> fetchUserProfile(String idOrSlug) async {
+    final json = await _request(
+      'GET',
+      '/users/$idOrSlug',
+      queryParameters: {'extended': 'full'},
+      requiresAuth: idOrSlug == 'me',
+      useCache: idOrSlug != 'me',
+    );
+    return json is Map<String, dynamic> ? json : null;
+  }
+
+  Future<Map<String, dynamic>?> fetchUserStats(String idOrSlug) async {
+    final json = await _request(
+      'GET',
+      '/users/$idOrSlug/stats',
+      requiresAuth: idOrSlug == 'me',
+      useCache: idOrSlug != 'me',
+    );
+    return json is Map<String, dynamic> ? json : null;
+  }
+
+  Future<List<Map<String, dynamic>>> fetchUserFavorites(
+    String idOrSlug, {
+    required bool isMovie,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final kind = isMovie ? 'movies' : 'shows';
+    final json = await _request(
+      'GET',
+      '/users/$idOrSlug/favorites/$kind',
+      queryParameters: {
+        'extended': 'full,images',
+        'page': '$page',
+        'limit': '$limit',
+      },
+      requiresAuth: idOrSlug == 'me',
+    );
+    if (json is! List) return const [];
+    return json.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchUserHistory(
+    String idOrSlug, {
+    required bool isMovie,
+    int page = 1,
+    int limit = 25,
+  }) async {
+    final kind = isMovie ? 'movies' : 'shows';
+    final json = await _request(
+      'GET',
+      '/users/$idOrSlug/history/$kind',
+      queryParameters: {
+        'extended': 'full,images',
+        'page': '$page',
+        'limit': '$limit',
+      },
+      requiresAuth: idOrSlug == 'me',
+    );
+    if (json is! List) return const [];
+    return json.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchSocialList(
+    String idOrSlug, {
+    required String relation,
+  }) async {
+    final json = await _request(
+      'GET',
+      '/users/$idOrSlug/$relation',
+      queryParameters: {'extended': 'full'},
+      requiresAuth: idOrSlug == 'me',
+    );
+    if (json is! List) return const [];
+    return json.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchFollowRequests() async {
+    final json = await _request(
+      'GET',
+      '/users/requests',
+      queryParameters: {'extended': 'full'},
+      requiresAuth: true,
+    );
+    if (json is! List) return const [];
+    return json.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<bool> followUser(String idOrSlug) async {
+    final res = await _request(
+      'POST',
+      '/users/$idOrSlug/follow',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<bool> unfollowUser(String idOrSlug) async {
+    final res = await _request(
+      'DELETE',
+      '/users/$idOrSlug/follow',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<bool> setCommentLike(int commentId, {required bool like}) async {
+    final res = await _request(
+      like ? 'POST' : 'DELETE',
+      '/comments/$commentId/like',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<bool> setListLike(String listId, {required bool like}) async {
+    final res = await _request(
+      like ? 'POST' : 'DELETE',
+      '/lists/$listId/like',
       requiresAuth: true,
     );
     return res != null;

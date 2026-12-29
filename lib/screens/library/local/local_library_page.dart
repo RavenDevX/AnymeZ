@@ -112,7 +112,7 @@ class _LocalLibraryPageState extends State<LocalLibraryPage> {
                     children: [
                       AnymeXTile(
                         icon: Icons.folder_special_rounded,
-                        title: 'AnymeX/local/${LocalLibraryPaths.typeSubfolderName(type)}',
+                        title: 'AnymeZ/local/${LocalLibraryPaths.typeSubfolderName(type)}',
                         subtitle: defaultPath,
                         showChevron: false,
                       ),
@@ -667,7 +667,7 @@ class _LocalLibraryPageState extends State<LocalLibraryPage> {
       BuildContext context, ItemType type, double topPad) {
     final root = _controller.defaultRootPath.value;
     final sub = LocalLibraryPaths.typeSubfolderName(type);
-    final activePath = root.isEmpty ? 'AnymeX/local/$sub' : p.join(root, sub);
+    final activePath = root.isEmpty ? 'AnymeZ/local/$sub' : p.join(root, sub);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(24, topPad + 28, 24, 40),
       child: buildLocalStructureEmptyState(

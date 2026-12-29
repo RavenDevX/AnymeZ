@@ -6,14 +6,15 @@ import 'package:anymex/controllers/network/network_manager.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/utils/logger.dart';
 import 'package:anymex/utils/oauth_helper.dart';
+import 'package:anymex/widgets/anymex_widgets/anymex_bottomsheet.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 class TraktAuth {
-  static const String clientId =
-      '5SD1KGak4s6KhwUGEoRUDeyD04xgC7xPAnlMOevxK-s';
-  static const String redirectUri = 'anymex://callback';
+  static const String clientId = 'IPSuTHAh8knD7I_6NxvMk38BNdju2COVwVXQRJmgNo0';
+  static const String redirectUri =
+      'https://ryanyuuki.github.io/anymex-login/';
   static const String callbackScheme = 'anymex';
   static const String authorizeEndpoint = 'https://trakt.tv/oauth/authorize';
   static const String tokenEndpoint = 'https://api.trakt.tv/oauth/token';
@@ -59,6 +60,15 @@ class TraktAuth {
   }
 
   Future<bool> login(BuildContext context) async {
+    final selectedMethod = await showLoginMethodSheet(
+      context: context,
+      title: 'Login to Trakt',
+      serviceName: 'Trakt',
+      showTokenOption: true,
+    );
+    if (selectedMethod == null || !context.mounted) return false;
+    final forceWebAuth = selectedMethod == 'browser_external';
+
     final state = _generateRandomUrlSafe(24);
     final codeVerifier = _generateRandomUrlSafe(48);
     final codeChallenge = _generateCodeChallenge(codeVerifier);
@@ -72,10 +82,21 @@ class TraktAuth {
       'code_challenge_method': 'S256',
     });
 
+    if (selectedMethod == 'token') {
+      final code = await OauthHelper.promptForAuthCode(
+        context: context,
+        url: authUri.toString(),
+        serviceName: 'Trakt',
+      );
+      if (code == null || code.isEmpty) return false;
+      return _exchangeCodeForToken(code, codeVerifier);
+    }
+
     final resultUrl = await OauthHelper.authenticate(
       context: context,
       url: authUri.toString(),
       callbackUrlScheme: callbackScheme,
+      forceWebAuth: forceWebAuth,
     );
 
     if (resultUrl == null || resultUrl.isEmpty) return false;

@@ -141,7 +141,7 @@ class AutoBackupService with WidgetsBindingObserver {
     }
 
     final baseDir = await getAppDocumentsDirectory();
-    final autoDir = Directory(p.join(baseDir.path, 'AnymeX', 'auto_backups'));
+    final autoDir = Directory(p.join(baseDir.path, 'AnymeZ', 'auto_backups'));
     if (!await autoDir.exists()) {
       await autoDir.create(recursive: true);
     }

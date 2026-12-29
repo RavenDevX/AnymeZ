@@ -6,6 +6,7 @@ import 'package:anymex/controllers/network/network_manager.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/utils/logger.dart';
 import 'package:anymex/utils/oauth_helper.dart';
+import 'package:anymex/widgets/anymex_widgets/anymex_bottomsheet.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -21,7 +22,7 @@ class MangaBakaAuth {
   static const String revokeEndpoint =
       'https://mangabaka.org/auth/oauth2/revoke';
   static const String scopes =
-      'openid profile library.read library.write offline_access';
+      'openid profile library.read library.write stack.read offline_access';
 
   static const String _accessTokenKey = 'mangabaka_access_token';
   static const String _refreshTokenKey = 'mangabaka_refresh_token';
@@ -78,6 +79,18 @@ class MangaBakaAuth {
   }
 
   Future<bool> login(BuildContext context) async {
+    final selectedMethod = await showLoginMethodSheet(
+      context: context,
+      title: 'Login to MangaBaka',
+      serviceName: 'MangaBaka',
+      showTokenOption: true,
+    );
+    if (selectedMethod == null || !context.mounted) return false;
+    final forceWebAuth = selectedMethod == 'browser_external';
+    final useWebRedirect = selectedMethod == 'token';
+    final activeRedirectUri =
+        useWebRedirect ? OauthHelper.webRedirectUri : redirectUri;
+
     final state = _generateRandomUrlSafe(24);
     final codeVerifier = _generateRandomUrlSafe(48);
     final codeChallenge = _generateCodeChallenge(codeVerifier);
@@ -85,17 +98,32 @@ class MangaBakaAuth {
     final authUri = Uri.parse(authorizeEndpoint).replace(queryParameters: {
       'response_type': 'code',
       'client_id': clientId,
-      'redirect_uri': redirectUri,
+      'redirect_uri': activeRedirectUri,
       'scope': scopes,
       'state': state,
       'code_challenge': codeChallenge,
       'code_challenge_method': 'S256',
     });
 
+    if (useWebRedirect) {
+      final code = await OauthHelper.promptForAuthCode(
+        context: context,
+        url: authUri.toString(),
+        serviceName: 'MangaBaka',
+      );
+      if (code == null || code.isEmpty) return false;
+      return _exchangeCodeForToken(
+        code,
+        codeVerifier,
+        activeRedirectUri: activeRedirectUri,
+      );
+    }
+
     final resultUrl = await OauthHelper.authenticate(
       context: context,
       url: authUri.toString(),
       callbackUrlScheme: callbackScheme,
+      forceWebAuth: forceWebAuth,
     );
 
     if (resultUrl == null || resultUrl.isEmpty) return false;
@@ -115,10 +143,18 @@ class MangaBakaAuth {
       return false;
     }
 
-    return _exchangeCodeForToken(code, codeVerifier);
+    return _exchangeCodeForToken(
+      code,
+      codeVerifier,
+      activeRedirectUri: activeRedirectUri,
+    );
   }
 
-  Future<bool> _exchangeCodeForToken(String code, String codeVerifier) async {
+  Future<bool> _exchangeCodeForToken(
+    String code,
+    String codeVerifier, {
+    String activeRedirectUri = redirectUri,
+  }) async {
     try {
       final response = await _client.post(
         Uri.parse(tokenEndpoint),
@@ -126,7 +162,7 @@ class MangaBakaAuth {
         body: {
           'grant_type': 'authorization_code',
           'code': code,
-          'redirect_uri': redirectUri,
+          'redirect_uri': activeRedirectUri,
           'client_id': clientId,
           'code_verifier': codeVerifier,
         },

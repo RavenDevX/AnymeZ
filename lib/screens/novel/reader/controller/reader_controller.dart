@@ -11,6 +11,8 @@ import 'package:anymex/database/isar_models/chapter.dart';
 import 'package:anymex/controllers/stats/stats_tracker.dart';
 import 'package:anymex/models/Media/media.dart';
 import 'package:anymex/screens/novel/reader/utils/novel_block_parser.dart';
+
+import 'package:anymex/screens/downloads/services/novel_downloader.dart';
 import 'package:anymex/services/local_library/local_archive_service.dart';
 import 'package:anymex/services/local_library/local_library_paths.dart';
 import 'package:anymex/services/volume_key_handler.dart';
@@ -66,6 +68,7 @@ class NovelReaderController extends GetxController {
   RxBool showControls = true.obs;
   RxBool showSettings = false.obs;
   RxBool showChapters = false.obs;
+  RxBool showComments = false.obs;
 
   RxDouble fontSize = 16.0.obs;
   RxDouble lineHeight = 1.6.obs;
@@ -95,6 +98,8 @@ class NovelReaderController extends GetxController {
   Timer? _autoScrollTimer;
 
   RxBool volumeButtonScrolling = false.obs;
+  RxBool showCommentsButton = true.obs;
+  final RxDouble bottomControlsHeight = 0.0.obs;
   RxDouble volumeScrollOffset = 0.0.obs;
   static const double volumeScrollAmount = 50.0;
   final VolumeKeyHandler _volumeKeyHandler = VolumeKeyHandler();
@@ -204,10 +209,12 @@ class NovelReaderController extends GetxController {
     paddingHorizontal.value =
         NovelReaderKeys.paddingHorizontal.get<double>(16.0);
     paddingVertical.value = NovelReaderKeys.paddingVertical.get<double>(8.0);
-    autoScrollEnabled.value = NovelReaderKeys.autoScroll.get<bool>(false);
+    autoScrollEnabled.value = false;
     autoScrollSpeed.value = NovelReaderKeys.autoScrollSpeed.get<double>(3.0);
     volumeButtonScrolling.value =
         NovelReaderKeys.volumeScrolling.get<bool>(false);
+    showCommentsButton.value =
+        NovelReaderKeys.showCommentsButton.get<bool>(true);
     tapToScroll.value = NovelReaderKeys.tapToScroll.get<bool>(false);
     keepScreenOn.value = NovelReaderKeys.keepScreenOn.get<bool>(true);
     verticalSeekbar.value = NovelReaderKeys.verticalSeekbar.get<bool>(true);
@@ -272,9 +279,10 @@ class NovelReaderController extends GetxController {
     NovelReaderKeys.textAlign.set(textAlign.value);
     NovelReaderKeys.paddingHorizontal.set(paddingHorizontal.value);
     NovelReaderKeys.paddingVertical.set(paddingVertical.value);
-    NovelReaderKeys.autoScroll.set(autoScrollEnabled.value);
+    NovelReaderKeys.autoScroll.set(false);
     NovelReaderKeys.autoScrollSpeed.set(autoScrollSpeed.value);
     NovelReaderKeys.volumeScrolling.set(volumeButtonScrolling.value);
+    NovelReaderKeys.showCommentsButton.set(showCommentsButton.value);
     NovelReaderKeys.tapToScroll.set(tapToScroll.value);
     NovelReaderKeys.keepScreenOn.set(keepScreenOn.value);
     NovelReaderKeys.verticalSeekbar.set(verticalSeekbar.value);
@@ -411,7 +419,16 @@ class NovelReaderController extends GetxController {
         ch.sourceName == 'local') {
       data = await LocalArchiveService.readLocalNovelChapterContent(ch);
     } else {
-      data = await source?.methods.getNovelContent(ch.title ?? '', link);
+      final localPath = await NovelDownloader.getLocalChapterPath(
+        extensionName: source?.name ?? ch.sourceName ?? 'Novel',
+        mediaTitle: media.title,
+        chapter: ch,
+      );
+      if (localPath != null) {
+        data = await File(localPath).readAsString();
+      } else {
+        data = await source?.methods.getNovelContent(ch.title ?? '', link);
+      }
     }
     if (data != null && data.isNotEmpty && link.isNotEmpty) {
       if (_chapterHtmlCache.length >= 4) {
@@ -1099,6 +1116,15 @@ class NovelReaderController extends GetxController {
   void toggleSettings() {
     showSettings.value = !showSettings.value;
     if (showSettings.value) {
+      showComments.value = false;
+      showControls.value = true;
+    }
+  }
+
+  void toggleComments() {
+    showComments.value = !showComments.value;
+    if (showComments.value) {
+      showSettings.value = false;
       showControls.value = true;
     }
   }
@@ -1337,6 +1363,14 @@ class NovelReaderController extends GetxController {
   void toggleVolumeScrolling() {
     volumeButtonScrolling.value = !volumeButtonScrolling.value;
     volumeButtonScrolling.value ? _enableVolumeKeys() : _disableVolumeKeys();
+    _saveSettings();
+  }
+
+  void toggleCommentsButton() {
+    showCommentsButton.value = !showCommentsButton.value;
+    if (!showCommentsButton.value) {
+      showComments.value = false;
+    }
     _saveSettings();
   }
 

@@ -11,6 +11,7 @@ import 'package:anymex/screens/anime/watch/controls/themes/setup/player_control_
 import 'package:anymex/screens/anime/watch/controls/widgets/bottom_sheet.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/control_button.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/decoder_quick_button.dart';
+import 'package:anymex/screens/anime/watch/controls/widgets/player_control_buttons.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/progress_slider.dart';
 import 'package:anymex/services/cast/widgets/cast_device_dialog.dart';
 import 'package:expressive_loading_indicator/expressive_loading_indicator.dart';
@@ -372,6 +373,7 @@ class IosLegacyPlayerControlTheme extends PlayerControlTheme {
 
   Widget _buildBottomSection(
       BuildContext context, PlayerController controller) {
+    playerControlsConfigRevision.value;
     final String jsonString =
         PlayerUiKeys.bottomControlsSettings.get<String>('{}');
     final Map<String, dynamic> decodedConfig = json.decode(jsonString);
@@ -553,6 +555,9 @@ class IosLegacyPlayerControlTheme extends PlayerControlTheme {
         );
       }),
     };
+    for (final entry in buildPlayerControlButtonMap(context, controller).entries) {
+      buttonWidgets.putIfAbsent(entry.key, () => entry.value);
+    }
 
     final leftWidgets = leftButtonIds
         .where(isVisible)

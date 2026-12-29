@@ -252,10 +252,14 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }
 
   Future<void> _pickAnymeXDownloaderFolder() async {
+    final initDir = (_downloaderDirPath.isNotEmpty &&
+            await Directory(_downloaderDirPath).exists())
+        ? _downloaderDirPath
+        : null;
     final result = await FilePicker.platform.getDirectoryPath(
       dialogTitle: 'Choose AnymeZ Downloader Folder',
-      initialDirectory:
-          _downloaderDirPath.isNotEmpty ? _downloaderDirPath : null,
+      initialDirectory: initDir,
+      lockParentWindow: true,
     );
     if (result != null && result.trim().isNotEmpty && mounted) {
       final trimmed = result.trim();
@@ -317,7 +321,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
   }
 
   Future<void> _pickDownloadDirectory() async {
-    final result = await FilePicker.platform.getDirectoryPath();
+    final result = await FilePicker.platform.getDirectoryPath(
+      lockParentWindow: true,
+    );
     if (result != null && mounted) {
       _settings.saveDownloadPath(result);
       setState(() => _hasDownloadDir = true);

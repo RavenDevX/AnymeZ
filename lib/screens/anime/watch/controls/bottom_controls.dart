@@ -28,6 +28,7 @@ class BottomControls extends StatelessWidget {
     final isDesktop = !Platform.isAndroid && !Platform.isIOS;
 
     return Obx(() {
+      playerControlsConfigRevision.value;
       if (controller.isLocked.value) {
         if (!controller.showControls.value) {
           return const SizedBox.shrink();
@@ -418,10 +419,16 @@ class BottomControls extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ...leftButtons,
-                  const SizedBox(width: 8),
-                  _PlayerProviderButton(controller: controller),
-                  const SizedBox(width: 8),
-                  _PlayerServerButton(controller: controller),
+                  if (!isAnymeZControlManagedInConfig(
+                      decodedConfig, const ['provider_switch'])) ...[
+                    const SizedBox(width: 8),
+                    _PlayerProviderButton(controller: controller),
+                  ],
+                  if (!isAnymeZControlManagedInConfig(
+                      decodedConfig, const ['server_toggle'])) ...[
+                    const SizedBox(width: 8),
+                    _PlayerServerButton(controller: controller),
+                  ],
                   if (leftButtons.isNotEmpty && rightButtons.isNotEmpty)
                     const SizedBox(width: 16),
                   ...rightButtons,
@@ -484,14 +491,30 @@ class BottomControls extends StatelessWidget {
                   ),
                   if (leftButtons.isNotEmpty) const SizedBox(width: 16),
                   ...leftButtons,
-                  if (Platform.isWindows) ...[
+                  if (Platform.isWindows &&
+                      !isAnymeZControlManagedInConfig(
+                        decodedConfig,
+                        const [
+                          'clip_tools',
+                          'clip_in',
+                          'clip_out',
+                          'clip_save',
+                          'ytdlp_download',
+                        ],
+                      )) ...[
                     const SizedBox(width: 12),
                     _WindowsClipAndDownloadBar(controller: controller),
                   ],
-                  const SizedBox(width: 8),
-                  _PlayerProviderButton(controller: controller),
-                  const SizedBox(width: 8),
-                  _PlayerServerButton(controller: controller),
+                  if (!isAnymeZControlManagedInConfig(
+                      decodedConfig, const ['provider_switch'])) ...[
+                    const SizedBox(width: 8),
+                    _PlayerProviderButton(controller: controller),
+                  ],
+                  if (!isAnymeZControlManagedInConfig(
+                      decodedConfig, const ['server_toggle'])) ...[
+                    const SizedBox(width: 8),
+                    _PlayerServerButton(controller: controller),
+                  ],
                 ],
               ),
               const Spacer(),

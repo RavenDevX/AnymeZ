@@ -9,6 +9,7 @@ import 'package:anymex/models/Media/media.dart' as anymex;
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/themed_controls.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/chapters_pane.dart';
+import 'package:anymex/screens/anime/watch/controls/widgets/comments_pane.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/double_tap_seek.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/episodes_pane.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/overlay.dart';
@@ -67,6 +68,7 @@ class WatchScreen extends StatefulWidget {
   final List<model.Video> episodeTracks;
   final bool shouldTrack;
   final PlayerController? existingController;
+  final ActiveServerStream? activeServerStream;
   const WatchScreen({
     super.key,
     required this.episodeSrc,
@@ -76,6 +78,7 @@ class WatchScreen extends StatefulWidget {
     required this.episodeTracks,
     this.shouldTrack = true,
     this.existingController,
+    this.activeServerStream,
   });
 
   @override
@@ -109,7 +112,8 @@ class _WatchScreenState extends State<WatchScreen> {
           widget.episodeList,
           widget.anilistData,
           widget.episodeTracks,
-          shouldTrack: widget.shouldTrack));
+          shouldTrack: widget.shouldTrack,
+          activeServerStream: widget.activeServerStream));
     }
     miniPlayer.attach(
       controller: controller,
@@ -326,6 +330,13 @@ class _WatchScreenState extends State<WatchScreen> {
                       bottom: 0,
                       left: 0,
                       child: ChaptersPane(controller: controller),
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      left: 0,
+                      child: CommentsPane(controller: controller),
                     ),
                     Positioned(
                       right: 0,

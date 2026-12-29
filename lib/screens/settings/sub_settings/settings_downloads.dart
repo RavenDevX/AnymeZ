@@ -179,7 +179,7 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                                   : settings.downloadPath.value,
                               onTap: () async {
                                 String? result = await FilePicker.platform
-                                    .getDirectoryPath();
+                                    .getDirectoryPath(lockParentWindow: true);
                                 if (result != null) {
                                   settings.saveDownloadPath(result);
                                 }
@@ -316,10 +316,10 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                               title: 'Clips Folder',
                               subtitle: settings.clipsPath.value.isNotEmpty
                                   ? settings.clipsPath.value
-                                  : r'Default: Documents\AnymeX\Clips',
+                                  : r'Default: Documents\AnymeZ\Clips',
                               onTap: () async {
                                 final result = await FilePicker.platform
-                                    .getDirectoryPath();
+                                    .getDirectoryPath(lockParentWindow: true);
                                 if (result != null) {
                                   settings.saveClipsPath(result);
                                 }
@@ -330,10 +330,10 @@ class _SettingsDownloadsState extends State<SettingsDownloads> {
                               title: 'AnymeZ Downloader Folder',
                               subtitle: settings.ytDlpDownloadsPath.value.isNotEmpty
                                   ? settings.ytDlpDownloadsPath.value
-                                  : r'Default: Documents\AnymeX\Downloads',
+                                  : r'Default: Documents\AnymeZ\Downloads',
                               onTap: () async {
                                 final result = await FilePicker.platform
-                                    .getDirectoryPath();
+                                    .getDirectoryPath(lockParentWindow: true);
                                 if (result != null) {
                                   settings.saveYtDlpDownloadsPath(result);
                                 }

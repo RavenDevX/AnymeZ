@@ -1,6 +1,5 @@
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/screens/settings/registry/settings_labels.dart';
-import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/screens/settings/registry/settings_model.dart';
 import 'package:anymex/screens/settings/registry/settings_registry.dart';
 import 'package:anymex/screens/settings/registry/settings_search_controller.dart';
@@ -12,7 +11,6 @@ import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tile.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/common/custom_tiles.dart';
-import 'package:anymex/widgets/dialogs/donation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -32,16 +30,6 @@ class _SettingsPageState extends State<SettingsPage> {
     _search.textController.addListener(_onSearchUiStateChanged);
     _search.resultsNotifier.addListener(_onSearchUiStateChanged);
     assert(_search.validateRegistry());
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showDonationDialogIfNeeded();
-    });
-  }
-
-  void _showDonationDialogIfNeeded() {
-    if (!mounted) return;
-    final dontShow = General.dontShowDonationDialog.get<bool>(false);
-    if (dontShow) return;
-    DonationDialog.show(context);
   }
 
   @override

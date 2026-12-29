@@ -23,10 +23,12 @@ Future<void> _handleBack() async {
 
 class TopControls extends StatelessWidget {
   final bool enableBlur;
+  final bool useCloverStyle;
 
   const TopControls({
     super.key,
     this.enableBlur = false,
+    this.useCloverStyle = false,
   });
 
   @override

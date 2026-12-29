@@ -1,6 +1,7 @@
 // netflix_player_control_theme_desktop.dart
 
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
+import 'package:anymex/screens/anime/watch/controls/widgets/player_control_buttons.dart';
 import 'package:anymex/services/player/mini_player_service.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/player_control_themes/netflix_shared.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/player_control_theme.dart';
@@ -179,6 +180,11 @@ class NetflixDesktopPlayerControlTheme extends PlayerControlTheme {
                           onTap: () => controller.isEpisodePaneOpened.value =
                               !controller.isEpisodePaneOpened.value,
                         ),
+                        ...() {
+                          playerControlsConfigRevision.value;
+                          return buildEnabledAnymeZPlayerButtons(
+                              context, controller);
+                        }(),
                         const SizedBox(width: 20),
                         NFDesktopButton(
                           icon: Icons.cast_rounded,

@@ -50,6 +50,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
   late List<String> _topButtonIds;
   late List<String> _leftButtonIds;
   late List<String> _rightButtonIds;
+  late List<String> _popupButtonIds;
   late List<String> _hiddenButtonIds;
   late Map<String, dynamic> _buttonConfigs;
 
@@ -65,6 +66,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     _topButtonIds = [];
     _leftButtonIds = [];
     _rightButtonIds = [];
+    _popupButtonIds = [];
     _hiddenButtonIds = [];
     _buttonConfigs = {};
 
@@ -78,6 +80,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     _topButtonIds = resolvePlayerTopButtonIds(decodedConfig);
     _leftButtonIds = List<String>.from(decodedConfig['leftButtonIds'] ?? []);
     _rightButtonIds = List<String>.from(decodedConfig['rightButtonIds'] ?? []);
+    _popupButtonIds = resolvePlayerPopupButtonIds(decodedConfig);
     _hiddenButtonIds =
         List<String>.from(decodedConfig['hiddenButtonIds'] ?? []);
     _buttonConfigs =
@@ -86,6 +89,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     if (_topButtonIds.isEmpty &&
         _leftButtonIds.isEmpty &&
         _rightButtonIds.isEmpty &&
+        _popupButtonIds.isEmpty &&
         _hiddenButtonIds.isEmpty) {
       _initializeDefaultButtonLayout();
     } else {
@@ -101,6 +105,9 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       'subtitles': 'tracks',
       'audio_track': 'audio',
       'quality': 'source',
+      'clip_in': 'clip_tools',
+      'clip_out': 'clip_tools',
+      'clip_save': 'clip_tools',
     };
 
     bool migrated = false;
@@ -117,6 +124,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     replaceInList(_topButtonIds);
     replaceInList(_leftButtonIds);
     replaceInList(_rightButtonIds);
+    replaceInList(_popupButtonIds);
     replaceInList(_hiddenButtonIds);
 
     final seen = <String>{};
@@ -134,6 +142,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     deduplicate(_topButtonIds);
     deduplicate(_leftButtonIds);
     deduplicate(_rightButtonIds);
+    deduplicate(_popupButtonIds);
     deduplicate(_hiddenButtonIds);
 
     if (migrated) {
@@ -146,10 +155,12 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       'topButtonIds': _topButtonIds,
       'leftButtonIds': _leftButtonIds,
       'rightButtonIds': _rightButtonIds,
+      'popupButtonIds': _popupButtonIds,
       'hiddenButtonIds': _hiddenButtonIds,
       'buttonConfigs': _buttonConfigs,
     };
     PlayerUiKeys.bottomControlsSettings.set(json.encode(configToSave));
+    playerControlsConfigRevision.value++;
     if (mounted) {
       setState(() {});
     }
@@ -159,6 +170,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     _topButtonIds = [];
     _leftButtonIds = [];
     _rightButtonIds = [];
+    _popupButtonIds = [];
     _hiddenButtonIds = [];
     _buttonConfigs = {};
     for (final control in playerControlCatalog) {
@@ -166,10 +178,16 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
         _topButtonIds.add(control.id);
       } else if (control.defaultSlot == 'left') {
         _leftButtonIds.add(control.id);
+      } else if (control.defaultSlot == 'popup') {
+        _popupButtonIds.add(control.id);
+        _buttonConfigs[control.id] = {'visible': true};
+      } else if (control.defaultSlot == 'hidden') {
+        _hiddenButtonIds.add(control.id);
+        _buttonConfigs[control.id] = {'visible': false};
       } else {
         _rightButtonIds.add(control.id);
+        _buttonConfigs[control.id] = {'visible': true};
       }
-      _buttonConfigs[control.id] = {'visible': true};
     }
     _saveButtonConfig();
   }
@@ -182,6 +200,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       _topButtonIds,
       _leftButtonIds,
       _rightButtonIds,
+      _popupButtonIds,
       _hiddenButtonIds,
     ]) {
       final before = list.length;
@@ -201,6 +220,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       ..._topButtonIds,
       ..._leftButtonIds,
       ..._rightButtonIds,
+      ..._popupButtonIds,
       ..._hiddenButtonIds,
     };
     bool changed = false;
@@ -210,10 +230,16 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
           _topButtonIds.add(control.id);
         } else if (control.defaultSlot == 'left') {
           _leftButtonIds.add(control.id);
+        } else if (control.defaultSlot == 'popup') {
+          _popupButtonIds.add(control.id);
+          _buttonConfigs[control.id] = {'visible': true};
+        } else if (control.defaultSlot == 'hidden') {
+          _hiddenButtonIds.add(control.id);
+          _buttonConfigs[control.id] = {'visible': false};
         } else {
           _rightButtonIds.add(control.id);
+          _buttonConfigs[control.id] = {'visible': true};
         }
-        _buttonConfigs[control.id] = {'visible': true};
         changed = true;
       }
     }
@@ -224,6 +250,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
     _topButtonIds.remove(id);
     _leftButtonIds.remove(id);
     _rightButtonIds.remove(id);
+    _popupButtonIds.remove(id);
     _hiddenButtonIds.remove(id);
 
     switch (targetSlot) {
@@ -239,6 +266,10 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
         _rightButtonIds.add(id);
         _buttonConfigs[id] = {'visible': true};
         break;
+      case 'popup':
+        _popupButtonIds.add(id);
+        _buttonConfigs[id] = {'visible': true};
+        break;
       default:
         _hiddenButtonIds.add(id);
         _buttonConfigs[id] = {'visible': false};
@@ -252,6 +283,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       0 => _topButtonIds,
       1 => _leftButtonIds,
       2 => _rightButtonIds,
+      3 => _popupButtonIds,
       _ => _hiddenButtonIds,
     };
   }
@@ -261,6 +293,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       0 => 'top',
       1 => 'left',
       2 => 'right',
+      3 => 'popup',
       _ => 'hidden',
     };
   }
@@ -945,6 +978,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       ('Top Bar', _topButtonIds.length),
       ('Bottom Left', _leftButtonIds.length),
       ('Bottom Right', _rightButtonIds.length),
+      ('Popup Menu', _popupButtonIds.length),
       ('Hidden', _hiddenButtonIds.length),
     ];
     final currentList = _slotList(_activeControlSlot);
@@ -1046,6 +1080,7 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       'top' => 'Top Bar',
       'left' => 'Bottom Left',
       'right' => 'Bottom Right',
+      'popup' => 'Popup Menu',
       _ => 'Hidden',
     };
 
@@ -1082,6 +1117,11 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
                     value: 'right',
                     title: context.l10n.bottomRight,
                     leadingIcon: Icons.align_horizontal_right_rounded,
+                  ),
+                  const AnymeXMenuItem(
+                    value: 'popup',
+                    title: 'Popup Menu',
+                    leadingIcon: Icons.more_horiz_rounded,
                   ),
                   AnymeXMenuItem(
                     value: 'hidden',
@@ -1159,6 +1199,13 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
       () => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          AnymeXSectionBuilder(
+            title: context.l10n.playerControls,
+            disableSeperator: true,
+            children: [
+              _buildPlayerControlsBoard(),
+            ],
+          ),
           AnymeXSectionBuilder(
             title: context.l10n.themesOverlay,
             children: [
@@ -1345,6 +1392,13 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
                 value: settings.autoSkipFiller,
                 onChanged: (val) => settings.autoSkipFiller = val,
               ),
+              AnymeXTile.toggle(
+                icon: Icons.playlist_play_rounded,
+                title: context.l10n.autoPlayNextEpisode,
+                subtitle: context.l10n.autoPlayNextEpisodeDesc,
+                value: settings.autoPlayNextEpisode,
+                onChanged: (val) => settings.autoPlayNextEpisode = val,
+              ),
               AnymeXTile.slider(
                 value: settings.markAsCompleted.toDouble(),
                 max: 100,
@@ -1359,13 +1413,6 @@ class _SettingsPlayerControlsState extends State<SettingsPlayerControls> {
                 subtitle: context.l10n.percentageWatchedBeforeMarkingCompleted,
                 icon: Iconsax.tick_circle,
               ),
-            ],
-          ),
-          AnymeXSectionBuilder(
-            title: context.l10n.playerControls,
-            disableSeperator: true,
-            children: [
-              _buildPlayerControlsBoard(),
             ],
           ),
         ],

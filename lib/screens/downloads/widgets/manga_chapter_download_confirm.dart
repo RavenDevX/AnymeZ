@@ -121,7 +121,7 @@ class MangaChapterDownloadConfirm extends StatelessWidget {
                   theme: theme,
                   icon: HugeIcons.strokeRoundedFolder01,
                   label: context.l10n.location,
-                  value: 'AnymeX/Downloads/Manga',
+                  value: 'AnymeZ/Downloads/Manga',
                 ),
               ],
             ),

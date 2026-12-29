@@ -52,7 +52,7 @@ class LocalLibraryPaths {
     }
   }
 
-  /// Resolves `<Downloads>/AnymeX/local` on Android and `<Documents>/AnymeX/local`
+  /// Resolves `<Downloads>/AnymeX/local` on Android and `<Documents>/AnymeZ/local`
   /// on iOS, Windows, macOS, and Linux.
   static Future<String> resolveDefaultRootPath() async {
     if (Platform.isAndroid) {
@@ -66,7 +66,7 @@ class LocalLibraryPaths {
       }
     }
     final docsDir = await getAppDocumentsDirectory();
-    return p.join(docsDir.path, 'AnymeX', 'local');
+    return p.join(docsDir.path, 'AnymeZ', 'local');
   }
 
   static Future<String> resolveTypeSubfolder(ItemType type) async {

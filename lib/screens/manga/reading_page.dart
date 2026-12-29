@@ -1,6 +1,7 @@
 import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/isar_models/chapter.dart';
 import 'package:anymex/models/Media/media.dart';
+import 'package:anymex/screens/anime/widgets/comments/widgets/media_comments_panel.dart';
 import 'package:anymex/screens/manga/controller/reader_controller.dart';
 import 'package:anymex/screens/manga/widgets/reader/reader_view.dart';
 import 'package:anymex/screens/manga/widgets/reader/tabbed_reader_settings.dart';
@@ -9,6 +10,7 @@ import 'package:anymex/services/shortcuts/shortcut_action.dart';
 import 'package:anymex/services/shortcuts/shortcut_service.dart';
 import 'package:anymex/utils/color_extractor.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_bottomsheet.dart';
+import 'package:anymex/widgets/anymex_widgets/anymex_shape.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_titlebar.dart';
 import 'package:anymex/widgets/common/anymex_scaffold.dart';
 import 'package:anymex/widgets/common/reader_chapters_panel.dart';
@@ -248,6 +250,118 @@ class _ReadingPageState extends State<ReadingPage> {
                             : null,
                       )),
                   MangaSettingsPanel(controller: controller),
+                  Obx(() {
+                    final enabled = controller.showCommentsButton.value &&
+                        MediaCommentsPanel.supportsComments(controller.media);
+                    final show = controller.showControls.value &&
+                        !controller.showAutoScrollControls.value &&
+                        !controller.showSettings.value &&
+                        !controller.showChapters.value &&
+                        !controller.showComments.value &&
+                        enabled;
+                    final isDesktop = !isMobile;
+                    final barHeight = controller.bottomControlsHeight.value;
+                    final barInset = barHeight > 0
+                        ? barHeight + (isDesktop ? 24.0 : 28.0)
+                        : (isDesktop ? 96.0 : 164.0);
+                    final bottomInset =
+                        MediaQuery.paddingOf(themedCtx).bottom + barInset;
+                    final isActive = controller.showComments.value;
+
+                    return AnimatedPositioned(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      right: 16.0,
+                      bottom: show ? bottomInset : -80.0,
+                      child: IgnorePointer(
+                        ignoring: !show,
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 180),
+                          opacity: show ? 1.0 : 0.0,
+                          child: AnymeXShape(
+                            size: isDesktop ? 48 : 54,
+                            color: isActive
+                                ? Theme.of(themedCtx)
+                                    .colorScheme
+                                    .primaryContainer
+                                : Theme.of(themedCtx)
+                                    .colorScheme
+                                    .surfaceContainerHigh,
+                            onTap: controller.toggleComments,
+                            child: Center(
+                              child: Icon(
+                                Icons.forum_rounded,
+                                size: 22,
+                                color: isActive
+                                    ? Theme.of(themedCtx)
+                                        .colorScheme
+                                        .onPrimaryContainer
+                                    : Theme.of(themedCtx)
+                                        .colorScheme
+                                        .onSurface,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                  Obx(() {
+                    final show = controller.showComments.value;
+                    if (!show ||
+                        !MediaCommentsPanel.supportsComments(
+                            controller.media)) {
+                      return const SizedBox.shrink();
+                    }
+                    final screenWidth = MediaQuery.sizeOf(themedCtx).width;
+                    final paneWidth = !isMobile
+                        ? ReaderChaptersPanel.desktopPaneWidth(themedCtx)
+                        : (screenWidth * 0.9).clamp(300.0, 420.0);
+                    final chapterNum =
+                        controller.currentChapter.value?.number ?? 1;
+                    final maxCh = controller.chapterList.isNotEmpty
+                        ? controller.chapterList.length
+                        : int.tryParse(controller.media.totalChapters ?? '');
+                    return Stack(
+                      children: [
+                        Positioned.fill(
+                          child: GestureDetector(
+                            onTap: () => controller.showComments.value = false,
+                            child: Container(
+                              color: Colors.black.withValues(alpha: 0.35),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: 0,
+                          bottom: 0,
+                          right: 0,
+                          width: paneWidth,
+                          child: Material(
+                            elevation: 8,
+                            color: Theme.of(themedCtx)
+                                .colorScheme
+                                .surfaceContainerLow,
+                            child: SafeArea(
+                              left: false,
+                              bottom: false,
+                              child: MediaCommentsPanel(
+                                media: controller.media,
+                                controllerTag:
+                                    '${controller.media.uniqueId}_manga',
+                                isAnime: false,
+                                currentNumber:
+                                    chapterNum > 0 ? chapterNum : 1,
+                                maxNumber: maxCh,
+                                onClose: () =>
+                                    controller.showComments.value = false,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
                 ],
               ),
             ),

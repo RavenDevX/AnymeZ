@@ -596,15 +596,40 @@ class _ExpandableTitleState extends State<_ExpandableTitle> {
 
 class MediaHeaderTopBar extends StatelessWidget {
   final Media? data;
+  final String? title;
   final VoidCallback? onShare;
+  final List<Widget>? actions;
   final bool showTitle;
 
   const MediaHeaderTopBar({
     super.key,
     this.data,
+    this.title,
     this.onShare,
+    this.actions,
     this.showTitle = false,
   });
+
+  static Widget buildActionButton({
+    required BuildContext context,
+    required IconData icon,
+    required VoidCallback onTap,
+    double size = 17,
+  }) {
+    return AnymexOnTap(
+      onTap: onTap,
+      margin: 0,
+      child: SizedBox(
+        width: 34,
+        height: 32,
+        child: Icon(
+          icon,
+          size: size,
+          color: context.colors.onSurface,
+        ),
+      ),
+    );
+  }
 
   Widget _buildFrostedPill(
     BuildContext context, {

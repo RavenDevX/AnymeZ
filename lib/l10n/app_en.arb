@@ -24,6 +24,7 @@
   "actionDone": "Done",
   "actionBack": "Back",
   "actionNext": "Next",
+  "actionContinue": "Continue",
   "actionSkip": "Skip",
   "actionApply": "Apply",
   "actionReset": "Reset",
@@ -309,6 +310,40 @@
   "authenticationOptional": "AUTHENTICATION (OPTIONAL)",
   "auto": "Auto",
   "autoPlay": "Auto Play",
+  "autoPlayNextEpisode": "Auto-play next episode",
+  "autoPlayNextEpisodeDesc": "Automatically play the next episode when the current one ends",
+  "dontAskAgain": "Don't ask again",
+  "removeRepoTitle": "Remove Repository",
+  "removeRepoMessage": "Are you sure you want to remove \"{name}\"?",
+  "@removeRepoMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFrame": "Save frame",
+  "includeSubtitles": "Include subtitles",
+  "includeSubtitlesDesc": "Soft subtitles only. Hardcoded subtitles are part of the video and cannot be removed.",
+  "screenshot": "Screenshot",
+  "screenshotSavedTo": "Screenshot saved to {path}",
+  "@screenshotSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "screenshotFailed": "Could not capture this frame.",
+  "screenshotSaveFailed": "Failed to save screenshot: {error}",
+  "@screenshotSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "screenshotNotSupportedNative": "Screenshot is not supported on the Native player yet. Switch to MediaKit (mpv).",
   "autoScroll": "Auto Scroll",
   "autoScrollSpeed": "Auto Scroll Speed",
   "autoSkipEd": "Auto Skip ED",
@@ -1201,7 +1236,7 @@
   "addToWhitelist": "Add to Whitelist",
   "removeFromWhitelist": "Remove from Whitelist",
   "cost": "Cost",
-  "yourBalance": "Your balance",
+  "yourBalance": "Your Balance:",
   "equip": "Equip",
   "buyAndEquip": "Buy & Equip",
   "buy": "Buy",
@@ -1787,7 +1822,6 @@
   "youHaveUnsentTextClosingNowWillLose": "You have unsent text. Closing now will lose your status.",
   "youNeedModeratorPermissionsToAccess": "You need moderator permissions to access this panel",
   "youreUpLate": "You're up late",
-  "yourBalance": "Your Balance:",
   "yourPrivacyIsImportant": "Your privacy is important:",
   "yourReasonHasBeenRemoved": "Your reason has been removed.",
   "yourRecommendation": "Your Recommendation",
@@ -4150,7 +4184,7 @@
   "seekPreview": "Seek Preview",
   "showThumbnailScrubbingPreviewWhileSeeking": "Show thumbnail scrubbing preview while seeking",
   "linearWavy": "Linear Wavy",
-  "defaultM3": "Default M3",
+  "defaultM3": "Default",
   "capsule": "Capsule",
   "noLogsToCopy": "No logs to copy",
   "logsCopiedToClipboard": "Logs copied to clipboard",
@@ -4926,7 +4960,7 @@
       }
     }
   },
-  "theNameOnPaypalMay": "The name on PayPal may display as Rey Yuuki (friend\\'s account), but all contributions directly support AnymeX.",
+  "theNameOnPaypalMay": "The name on PayPal may display as Rey Yuuki (friend's account), but all contributions directly support upstream AnymeX.",
   "showRichNotificationWithPoster": "Show rich notification with poster art when download completes",
   "rollbackToDownloadedPleaseRestart": "Rollback to {version} downloaded. Please restart the app to apply.",
   "@rollbackToDownloadedPleaseRestart": {
@@ -8503,6 +8537,8 @@
   "installationStarted": "Installation Started",
   "downloadComplete": "Download Complete",
   "followInstallationPrompts": "Please follow installation prompts.",
+  "liveContainerInstallInstructions": "Since this app is installed using LiveContainer, you need to do the following:\n\n1. Tap Continue to open the Files app\n2. Close LiveContainer from the recent apps\n3. Install the update by sharing the downloaded AnymeX.ipa to LiveContainer\n\nOr use your favorite sideloading method.",
+  "sideloadInstallInstructions": "To install the update, do the following:\n\n1. Tap Continue\n2. Share the app to the one you used to sideload it (AltStore, SideStore, etc.)",
   "installerSavedTo": "Installer saved to:\\n{path}",
   "@installerSavedTo": {
     "placeholders": {
@@ -9247,6 +9283,122 @@
   "@logcatClearFailed": {
     "placeholders": {
       "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTagline": "Track your anime, manga, novels, movies & series in one place.",
+  "onboardingColorTheme": "Color theme",
+  "onboardingCustomPalette": "Custom palette",
+  "onboardingDynamicColor": "Dynamic color",
+  "onboardingAmoledTitle": "Pure black (AMOLED)",
+  "onboardingAmoledSubtitle": "Use true black backgrounds in dark mode",
+  "onboardingTrackerEyebrow": "Tracker",
+  "onboardingChooseServiceTitle": "Choose your service",
+  "onboardingChooseServiceSubtitle": "Sync your lists and progress with your favorite tracker, or stay local without an account.",
+  "onboardingLocalOnly": "Local Only",
+  "onboardingAccountConnected": "Account connected",
+  "onboardingSignInOptional": "Sign in now (optional)",
+  "onboardingSwitchTrackersLater": "You can always connect or switch trackers later.",
+  "onboardingPersonalizeEyebrow": "Personalize",
+  "onboardingWhatDoYouTrackTitle": "What do you track?",
+  "onboardingWhatDoYouTrackSubtitle": "We will tailor your home buttons and navigation tabs to match.",
+  "onboardingAnimeSubtitle": "Episodes, airing schedule & lists",
+  "onboardingMangaSubtitle": "Chapters, volumes & reading progress",
+  "onboardingNovelsSubtitle": "Light novels & web novels",
+  "onboardingMoviesSeries": "Movies & Series",
+  "onboardingMoviesSeriesSubtitle": "Shows, seasons & films",
+  "onboardingTileStyle": "Tile style",
+  "onboardingRestoreBackup": "Restore from backup",
+  "onboardingRestoreBackupSubtitle": "Already used AnymeX? Bring your settings back",
+  "onboardingFinalStep": "Final step",
+  "onboardingPermissionsTitle": "Permissions & links",
+  "onboardingPermissionsSubtitle": "Grant optional permissions for local backups, app updates, and faster sign-in.",
+  "onboardingStorageSubtitle": "Save local library data and backups",
+  "onboardingInstallSubtitle": "Allow installing app updates",
+  "onboardingLinksSubtitle": "Handle account sign-in callbacks and deep links",
+  "listEditorStarted": "Started",
+  "listEditorMarkAll": "Mark all",
+  "listEditorAllDone": "All done",
+  "listEditorRemainingLeft": "{count} left",
+  "@listEditorRemainingLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listEditorTimesRewatched": "Times rewatched",
+  "listEditorTimesReread": "Times reread",
+  "listEditorNewList": "New list",
+  "listEditorNotesHint": "Where you left off, thoughts...",
+  "listEditorEpisodesWatched": "Episodes watched",
+  "listEditorChaptersRead": "Chapters read",
+  "settingsRepoSingular": "repo",
+  "settingsRepoPlural": "repos",
+  "settingsUnavailable": "Unavailable",
+  "settingsCopyUrl": "Copy URL",
+  "cardData": "Card Data",
+  "dataDensity": "Data Density",
+  "quickPresetsOrCustomizeEachFieldBelow": "Quick presets or customize each field below",
+  "minimal": "Minimal",
+  "balanced": "Balanced",
+  "detailed": "Detailed",
+  "visibleFields": "Visible Fields",
+  "chooseWhichDetailsAppearOnCards": "Choose which details appear on cards",
+  "airingStatus": "Airing Status",
+  "ratingPosition": "Rating Position",
+  "chooseWhereTheScoreBadgeAppearsOnCards": "Choose where the score badge appears on cards",
+  "topLeft": "Top Left",
+  "topRight": "Top Right",
+  "progressFormat": "Progress Format",
+  "chooseHowWatchedOrReadProgressIsDisplayed": "Choose how watched or read progress is displayed",
+  "currentTotal": "Current / Total",
+  "currentReleasedTotal": "Current / Released / Total",
+  "remaining": "Remaining",
+  "discordOAuthSubtitle": "Official Discord OAuth2 sign-in",
+  "discordLoginWithToken": "Login with Token",
+  "discordTokenLoginSubtitle": "WebView token login",
+  "serviceNoRecentActivity": "No recent activity found.",
+  "serviceNewKitsuPost": "New Kitsu Post",
+  "servicePostCreated": "Post created",
+  "servicePostFailed": "Failed to create post",
+  "servicePostDeleted": "Post deleted",
+  "serviceWriteComment": "Write a comment...",
+  "serviceCommentPosted": "Comment posted",
+  "servicePostAction": "Post",
+  "serviceFavoritesTitle": "Favorites",
+  "serviceStacksTitle": "Stacks",
+  "serviceSeriesCount": "{count} series",
+  "@serviceSeriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serviceNoRelationFound": "No {relation} found.",
+  "@serviceNoRelationFound": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFollowersTab": "Followers",
+  "serviceFriendsTab": "Friends",
+  "serviceFollowedUser": "Followed {name}",
+  "@serviceFollowedUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceUnfollowedUser": "Unfollowed {name}",
+  "@serviceUnfollowedUser": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

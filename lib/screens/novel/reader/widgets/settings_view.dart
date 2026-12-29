@@ -466,6 +466,12 @@ class _NovelSettingsPanelState extends State<NovelSettingsPanel>
                   onChanged: (_) => controller.toggleVolumeScrolling(),
                 ),
                 AnymeXTile.toggle(
+                  icon: Icons.forum_rounded,
+                  title: context.l10n.comments,
+                  value: controller.showCommentsButton.value,
+                  onChanged: (_) => controller.toggleCommentsButton(),
+                ),
+                AnymeXTile.toggle(
                   icon: Icons.touch_app_rounded,
                   title: context.l10n.tapToScroll,
                   subtitle: context.l10n.tapTopBottomToScroll,
@@ -817,7 +823,7 @@ class _NovelSettingsPanelState extends State<NovelSettingsPanel>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: AnymeXText('Add Replacement Rule',
+        title: const AnymeXText('Add Replacement Rule',
             size: 16, variant: TextVariant.bold),
         content: Column(
           mainAxisSize: MainAxisSize.min,

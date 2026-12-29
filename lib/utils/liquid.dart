@@ -477,11 +477,11 @@ class Liquid {
       if (databaseDir.path.endsWith('databases')) {
         baseDir = databaseDir.parent;
       } else {
-        baseDir = Directory(path.join(databaseDir.path, 'AnymeX'));
+        baseDir = Directory(path.join(databaseDir.path, 'AnymeZ'));
       }
     } else {
       final docs = await getAppDocumentsDirectory();
-      baseDir = Directory(path.join(docs.path, 'AnymeX'));
+      baseDir = Directory(path.join(docs.path, 'AnymeZ'));
     }
 
     if (!await baseDir.exists()) {

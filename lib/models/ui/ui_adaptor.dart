@@ -28,11 +28,14 @@ class UISettings {
   bool usePosterColor;
   bool enablePosterKenBurns;
   int carouselStyle;
+  bool useArtworkFetcher;
   bool useLegacyHeader;
   bool useGrainTexture;
   double grainIntensity;
   bool enableImmersiveMode;
   int navBarStyle;
+  bool navBarCollapseAnimation;
+  int seasonalEffect;
   int tileStyle;
   int tileIconShape;
   bool nestedHeaderBackOutside;
@@ -74,13 +77,16 @@ class UISettings {
     this.usePosterColor = true,
     this.enablePosterKenBurns = true,
     this.carouselStyle = 0,
+    this.useArtworkFetcher = false,
     this.useLegacyHeader = false,
     this.useGrainTexture = false,
     this.grainIntensity = 0.05,
     this.enableImmersiveMode = false,
     this.navBarStyle = 1,
+    this.navBarCollapseAnimation = true,
+    this.seasonalEffect = 0,
     this.tileStyle = 1,
-    this.tileIconShape = 0,
+    this.tileIconShape = 23,
     this.nestedHeaderBackOutside = false,
     this.appFontFamily = '',
     this.appFontScale = 1.0,
@@ -226,6 +232,8 @@ class UISettings {
           .get<bool>(uiDefaults.enablePosterKenBurns),
       carouselStyle:
           UISettingsKeys.carouselStyle.get<int>(uiDefaults.carouselStyle),
+      useArtworkFetcher: UISettingsKeys.useArtworkFetcher
+          .get<bool>(uiDefaults.useArtworkFetcher),
       useLegacyHeader:
           UISettingsKeys.useLegacyHeader.get<bool>(uiDefaults.useLegacyHeader),
       useGrainTexture:
@@ -235,6 +243,10 @@ class UISettings {
       enableImmersiveMode: UISettingsKeys.enableImmersiveMode
           .get<bool>(uiDefaults.enableImmersiveMode),
       navBarStyle: UISettingsKeys.navBarStyle.get<int>(uiDefaults.navBarStyle),
+      navBarCollapseAnimation: UISettingsKeys.navBarCollapseAnimation
+          .get<bool>(uiDefaults.navBarCollapseAnimation),
+      seasonalEffect:
+          UISettingsKeys.seasonalEffect.get<int>(uiDefaults.seasonalEffect),
       tileStyle: UISettingsKeys.tileStyle.get<int>(uiDefaults.tileStyle),
       tileIconShape:
           UISettingsKeys.tileIconShape.get<int>(uiDefaults.tileIconShape),

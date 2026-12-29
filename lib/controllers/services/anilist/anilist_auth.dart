@@ -56,6 +56,18 @@ class AnilistAuth extends GetxController {
       Rx<Map<String, List<TrackedMedia>>>({});
   final RxList<String> profileAnimeCustomLists = <String>[].obs;
   final RxList<String> profileMangaCustomLists = <String>[].obs;
+  final RxBool isUserListsLoading = false.obs;
+  int _userListsLoadDepth = 0;
+
+  void _beginUserListsLoad() {
+    _userListsLoadDepth++;
+    isUserListsLoading.value = true;
+  }
+
+  void _endUserListsLoad() {
+    if (_userListsLoadDepth > 0) _userListsLoadDepth--;
+    isUserListsLoading.value = _userListsLoadDepth > 0;
+  }
   final RxBool hasProfileCustomListsLoaded = false.obs;
   DateTime? get _rateLimitUntil => AnilistRateLimiter.instance.rateLimitUntil;
   set _rateLimitUntil(DateTime? val) {}
@@ -2135,9 +2147,11 @@ class AnilistAuth extends GetxController {
     final token = AuthKeys.authToken.get<String?>();
     if (token == null) return;
 
-    if (profileData.value.id == null) {
-      await fetchUserProfile();
-    }
+    _beginUserListsLoad();
+    try {
+      if (profileData.value.id == null) {
+        await fetchUserProfile();
+      }
     final userId = profileData.value.id;
     if (userId == null) return;
 
@@ -2324,6 +2338,9 @@ class AnilistAuth extends GetxController {
       Logger.i('Batched user lists failed, falling back: $e');
       await fetchUserAnimeList(force: force);
       await fetchUserMangaList(force: force);
+    }
+    } finally {
+      _endUserListsLoad();
     }
   }
 
@@ -2607,6 +2624,8 @@ class AnilistAuth extends GetxController {
     DateTime? completedAt,
     bool? isPrivate,
     List<String>? customLists,
+    int? repeat,
+    String? notes,
     bool crossSync = true,
     bool enqueueOnFailure = true,
   }) async {
@@ -2620,11 +2639,13 @@ class AnilistAuth extends GetxController {
     }
 
     const String mutation = '''
-  mutation UpdateMediaList(\$id: Int, \$progress: Int, \$score: Float, \$status: MediaListStatus, \$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput, \$private: Boolean, \$customLists: [String]) {
-    SaveMediaListEntry(mediaId: \$id, progress: \$progress, score: \$score, status: \$status, startedAt: \$startedAt, completedAt: \$completedAt, private: \$private, customLists: \$customLists) {
+  mutation UpdateMediaList(\$id: Int, \$progress: Int, \$score: Float, \$status: MediaListStatus, \$startedAt: FuzzyDateInput, \$completedAt: FuzzyDateInput, \$private: Boolean, \$customLists: [String], \$repeat: Int, \$notes: String) {
+    SaveMediaListEntry(mediaId: \$id, progress: \$progress, score: \$score, status: \$status, startedAt: \$startedAt, completedAt: \$completedAt, private: \$private, customLists: \$customLists, repeat: \$repeat, notes: \$notes) {
       id
       status
       progress
+      repeat
+      notes
       score(format: POINT_100)
       startedAt { year month day }
       completedAt { year month day }
@@ -2655,6 +2676,12 @@ class AnilistAuth extends GetxController {
       }
       if (progress != null) {
         variables['progress'] = progress;
+      }
+      if (repeat != null) {
+        variables['repeat'] = repeat;
+      }
+      if (notes != null) {
+        variables['notes'] = notes;
       }
       if (startedAt != null) {
         variables['startedAt'] = {
@@ -3127,7 +3154,7 @@ class AnilistAuth extends GetxController {
         .firstWhere((el) => el.id == id, orElse: () => TrackedMedia());
   }
 
-  Future<({DateTime? startedAt, DateTime? completedAt})?>
+  Future<({DateTime? startedAt, DateTime? completedAt, String? notes})?>
       fetchMediaListEntryDates(int mediaId) async {
     if (mediaId <= 0) return null;
     final token = AuthKeys.authToken.get<String?>();
@@ -3138,6 +3165,7 @@ class AnilistAuth extends GetxController {
           mediaListEntry {
             startedAt { year month day }
             completedAt { year month day }
+            notes
           }
         }
       }
@@ -3171,6 +3199,7 @@ class AnilistAuth extends GetxController {
       return (
         startedAt: parseFuzzy(entry['startedAt']),
         completedAt: parseFuzzy(entry['completedAt']),
+        notes: entry['notes'] as String?,
       );
     } catch (_) {
       return null;

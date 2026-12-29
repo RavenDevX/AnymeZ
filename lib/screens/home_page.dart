@@ -7,11 +7,9 @@ import 'package:anymex/utils/function.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/controllers/source/source_controller.dart';
-import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/utils/theme_extensions.dart';
 import 'package:anymex/widgets/common/reusable_carousel.dart';
 import 'package:anymex/widgets/common/scroll_aware_app_bar.dart';
-import 'package:anymex/widgets/dialogs/donation_dialog.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_text.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_textspan.dart';
 import 'package:anymex/widgets/header/header.dart';
@@ -47,7 +45,6 @@ class _HomePageState extends State<HomePage> {
 
       if (serviceHandler.isLoggedIn.value ||
           serviceHandler.animeList.isNotEmpty) {
-        final now = DateTime.now();
         for (final item in serviceHandler.animeList) {
           if (item.type?.toUpperCase() == 'MANGA' || item.id == null) continue;
           final watched = item.effectiveProgress;
@@ -66,7 +63,7 @@ class _HomePageState extends State<HomePage> {
               status == 'REPEATING' ||
               status == 'REWATCHING';
 
-          if (!isWatching || latestReleased <= watched) {
+          if (!isWatching || latestReleased <= 0 || latestReleased <= watched) {
             continue;
           }
 
@@ -77,18 +74,6 @@ class _HomePageState extends State<HomePage> {
             itemEndDate: item.endDate,
             mediaStatus: item.mediaStatus,
           );
-
-          final mediaStatus = item.mediaStatus?.toUpperCase();
-          final isStillAiring = mediaStatus == 'RELEASING' ||
-              mediaStatus == 'AIRING' ||
-              item.nextAiringEpisode != null;
-
-          if (!isStillAiring) {
-            if (releaseDate == null ||
-                now.isAfter(releaseDate.add(const Duration(days: 7)))) {
-              continue;
-            }
-          }
 
           entries.add((media, watched, latestReleased, releaseDate));
         }
@@ -120,7 +105,10 @@ class _HomePageState extends State<HomePage> {
               child: RepaintBoundary(
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.only(right: 15),
+                  padding: EdgeInsets.only(
+                    left: horizontalPadding - 15,
+                    right: 15,
+                  ),
                   itemCount: entries.length,
                   itemBuilder: (context, i) => NewEpisodeReleaseCard(
                     media: entries[i].$1,
@@ -257,29 +245,6 @@ class _HomePageState extends State<HomePage> {
     _workers.add(ever(serviceHandler.isLoggedIn, (_) {
       if (mounted) setState(() {});
     }));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAndShowDonationDialog();
-    });
-  }
-
-  void _checkAndShowDonationDialog() {
-    if (!mounted) return;
-    final hasShown = General.hasShownHomeDonationDialog.get<bool>(false);
-    if (hasShown) return;
-
-    if (General.isFirstTime.get<bool>(true)) {
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) _checkAndShowDonationDialog();
-      });
-      return;
-    }
-
-    General.hasShownHomeDonationDialog.set(true);
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) {
-        DonationDialog.show(context);
-      }
-    });
   }
 
   ScrollController get scrollController => _scrollController;

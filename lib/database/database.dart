@@ -201,9 +201,86 @@ class Database {
     if (Platform.isAndroid || Platform.isIOS) {
       return dir;
     }
-    String dbDir = path.join(dir.path, 'AnymeX', 'databases');
+    if (Platform.isWindows) {
+      await _migrateLegacyWindowsDocuments(dir);
+    }
+    String dbDir = path.join(dir.path, 'AnymeZ', 'databases');
     await Directory(dbDir).create(recursive: true);
     return Directory(dbDir);
+  }
+
+  /// Non-destructive one-time migration on Windows from `Documents\AnymeX` to
+  /// `Documents\AnymeZ`. Copies essential app state (database, extensions,
+  /// shaders, tools, mpv config, backups, and root-level files) while leaving
+  /// `Documents\AnymeX` untouched and skipping large media folders (`Downloads`,
+  /// `Clips`, `local`) so startup stays fast and disk space is not duplicated.
+  Future<void> _migrateLegacyWindowsDocuments(Directory docsDir) async {
+    try {
+      final oldRoot = Directory(path.join(docsDir.path, 'AnymeX'));
+      if (!await oldRoot.exists()) return;
+
+      final newRoot = Directory(path.join(docsDir.path, 'AnymeZ'));
+      final marker = File(path.join(newRoot.path, '.migrated_from_anymex'));
+      final newDbFile = File(path.join(newRoot.path, 'databases', 'AnymeX.isar'));
+      if (await marker.exists() || await newDbFile.exists()) return;
+
+      await newRoot.create(recursive: true);
+
+      const copyDirs = [
+        'databases',
+        'Extensions',
+        'Shaders',
+        'Tools',
+        'mpv',
+        'auto_backups',
+      ];
+      for (final folderName in copyDirs) {
+        final srcDir = Directory(path.join(oldRoot.path, folderName));
+        if (!await srcDir.exists()) continue;
+        final dstDir = Directory(path.join(newRoot.path, folderName));
+        await _copyDirectoryNonDestructive(srcDir, dstDir);
+      }
+
+      await for (final entity in oldRoot.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final fileName = path.basename(entity.path);
+        final dstFile = File(path.join(newRoot.path, fileName));
+        if (await dstFile.exists()) continue;
+        try {
+          await entity.copy(dstFile.path);
+        } catch (e) {
+          Logger.e('Failed migrating $fileName: $e');
+        }
+      }
+
+      await marker.writeAsString(DateTime.now().toIso8601String());
+      Logger.i(
+        'Migrated essential data from Documents\\AnymeX to Documents\\AnymeZ (legacy folder kept untouched).',
+      );
+    } catch (e) {
+      Logger.e('Windows Documents\\AnymeX migration skipped: $e');
+    }
+  }
+
+  Future<void> _copyDirectoryNonDestructive(
+    Directory srcDir,
+    Directory dstDir,
+  ) async {
+    await dstDir.create(recursive: true);
+    await for (final entity in srcDir.list(recursive: true, followLinks: false)) {
+      if (entity is! File) continue;
+      final name = path.basename(entity.path);
+      if (name.endsWith('.lock') || name.endsWith('-lck')) continue;
+      final relative = path.relative(entity.path, from: srcDir.path);
+      final target = File(path.join(dstDir.path, relative));
+      if (await target.exists()) continue;
+      try {
+        await target.parent.create(recursive: true);
+        await entity.copy(target.path);
+      } catch (e) {
+        Logger.e('Failed copying $relative during migration: $e');
+      }
+    }
   }
 
   /// One-shot migration for macOS installs whose data still sits in the legacy

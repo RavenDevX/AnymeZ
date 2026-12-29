@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:anymex/controllers/offline/offline_storage_controller.dart';
+import 'package:anymex/controllers/discord/discord_rpc.dart';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
-import 'package:anymex_extension_runtime_bridge/Models/Source.dart';
 import 'package:anymex/controllers/services/anilist/anilist_auth.dart';
 import 'package:anymex/controllers/services/mal/mal_service.dart';
 import 'package:anymex/controllers/services/section_registry.dart';
@@ -9,7 +9,6 @@ import 'package:anymex/controllers/services/simkl/simkl_service.dart';
 import 'package:anymex/controllers/services/storage/anymex_cache_manager.dart';
 import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/data_keys/keys.dart';
-import 'package:anymex/l10n/home_card_labels.dart';
 import 'package:anymex/l10n/l10n_extension.dart';
 import 'package:anymex/models/Service/online_service.dart';
 import 'package:anymex/models/ui/ui_adaptor.dart';
@@ -34,6 +33,20 @@ class SettingsServices extends StatefulWidget {
   final int initialTab;
 
   const SettingsServices({super.key, this.initialTab = 0});
+
+  static const List<ServicesType> serviceTabs = [
+    ServicesType.anilist,
+    ServicesType.mal,
+    ServicesType.simkl,
+    ServicesType.trakt,
+    ServicesType.mangabaka,
+    ServicesType.kitsu,
+  ];
+
+  static int tabIndexFor(ServicesType type) {
+    final idx = serviceTabs.indexOf(type);
+    return idx >= 0 ? idx + 1 : 0;
+  }
 
   @override
   State<SettingsServices> createState() => _SettingsServicesState();
@@ -65,20 +78,10 @@ class _SettingsServicesState extends State<SettingsServices> {
     'anime_start_date',
   ];
 
-  static const _serviceTabs = [
-    ServicesType.anilist,
-    ServicesType.mal,
-    ServicesType.simkl,
-    ServicesType.trakt,
-    ServicesType.mangabaka,
-    ServicesType.mangaupdates,
-    ServicesType.kitsu,
-  ];
-
   @override
   void initState() {
     super.initState();
-    _selectedTab = widget.initialTab.clamp(0, _serviceTabs.length);
+    _selectedTab = widget.initialTab.clamp(0, SettingsServices.serviceTabs.length);
     _autoSyncLinkedAccounts();
   }
 
@@ -123,6 +126,28 @@ class _SettingsServicesState extends State<SettingsServices> {
         await commentum.linkAccount(
           targetClientType: 'anilist',
           targetAccessToken: anilistToken,
+        );
+      } catch (_) {}
+    }
+
+    final extraAccounts = <String, String?>{
+      'trakt': serviceHandler.traktService.auth.accessToken,
+      'mangabaka': serviceHandler.mangabakaService.auth.accessToken,
+      'mangaupdates': serviceHandler.mangaupdatesService.auth.sessionToken,
+      'kitsu': serviceHandler.kitsuService.auth.accessToken,
+      'discord': DiscordKeys.token.get(''),
+    };
+    for (final entry in extraAccounts.entries) {
+      final token = entry.value;
+      if (primary == entry.key ||
+          token == null ||
+          token.isEmpty) {
+        continue;
+      }
+      try {
+        await commentum.linkAccount(
+          targetClientType: entry.key,
+          targetAccessToken: token,
         );
       } catch (_) {}
     }
@@ -324,16 +349,16 @@ class _SettingsServicesState extends State<SettingsServices> {
                 child: AnymeXTabBar(
                   selectTabs: [
                     'General',
-                    for (final type in _serviceTabs)
+                    for (final type in SettingsServices.serviceTabs)
                       type == ServicesType.mal ? 'MAL' : type.displayName,
                   ],
                   icons: [
                     Icons.tune_rounded,
-                    for (final _ in _serviceTabs) null,
+                    for (final _ in SettingsServices.serviceTabs) null,
                   ],
                   iconBuilders: [
                     null,
-                    for (final type in _serviceTabs)
+                    for (final type in SettingsServices.serviceTabs)
                       type.iconAsset != null
                           ? (color, size) => Image.asset(
                                 type.iconAsset!,
@@ -353,7 +378,7 @@ class _SettingsServicesState extends State<SettingsServices> {
               if (_selectedTab == 0)
                 _buildGeneralTab()
               else
-                switch (_serviceTabs[_selectedTab - 1]) {
+                switch (SettingsServices.serviceTabs[_selectedTab - 1]) {
                   ServicesType.anilist => _buildAnilistTab(),
                   ServicesType.mal => _buildMalTab(),
                   ServicesType.simkl => _buildSimklTab(),
@@ -489,7 +514,7 @@ class _SettingsServicesState extends State<SettingsServices> {
         AnymeXSectionBuilder(
           title: context.l10n.activeTrackingService,
           children: [
-            for (final type in _serviceTabs)
+            for (final type in SettingsServices.serviceTabs)
               _buildServiceSwitcherTile(
                 title: type.displayName,
                 assetPath: type.iconAsset ?? '',
@@ -810,29 +835,76 @@ class _SettingsServicesState extends State<SettingsServices> {
     _saveHomeCardsMap(type, {for (final key in map.keys) key: enabled});
   }
 
+  static const _homeElementIds = {
+    'Stories',
+    'Anime List Button',
+    'Manga List Button',
+    'Novel List Button',
+    'Movies List Button',
+    'Series List Button',
+    'List Buttons',
+  };
+
+  IconData _iconForHomeElement(String id) => switch (id) {
+        'Stories' => Icons.auto_stories_rounded,
+        'Anime List Button' => Icons.movie_filter_rounded,
+        'Manga List Button' => Icons.menu_book_rounded,
+        'Novel List Button' => Icons.book_rounded,
+        'Movies List Button' => Icons.movie_filter_rounded,
+        'Series List Button' => Icons.tv_rounded,
+        _ => Icons.view_list_rounded,
+      };
+
   Widget _buildUnifiedCarouselsSection({
     required ServicesType serviceType,
   }) {
-    final scopes = SectionRegistry.to.scopesForService(serviceType);
-    return AnymeXSectionBuilder(
-      title: context.l10n.browseAndHomeCarousels,
+    final registry = SectionRegistry.to;
+    final scopes = registry.scopesForService(serviceType);
+    final homeScope = scopes.firstWhereOrNull((s) => s.page == 'home');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (serviceType == ServicesType.anilist)
-          _buildScopedHomeListsTile(
-            title: context.l10n.anilistCustomLists,
-            keyPrefix: 'home-anilist-custom-lists',
-            resolveMap: _resolvedAnilistCustomListsMap,
-            saveMap: settings.saveAnilistHomeCustomLists,
-          ),
-        if (serviceType == ServicesType.mal)
-          _buildScopedHomeListsTile(
-            title: context.l10n.malTagLists,
-            keyPrefix: 'home-mal-tag-lists',
-            resolveMap: _resolvedMalTagListsMap,
-            saveMap: settings.saveMalHomeTagLists,
-          ),
-        for (final scope in scopes)
-          _buildSectionScopeExpansionTile(scope),
+        if (homeScope != null)
+          Obx(() {
+            final elementEntries = registry
+                .entriesFor(homeScope)
+                .where((e) => _homeElementIds.contains(e.id))
+                .toList();
+            if (elementEntries.isEmpty) return const SizedBox.shrink();
+            return AnymeXSectionBuilder(
+              title: 'Home Page Elements',
+              children: [
+                for (final entry in elementEntries)
+                  AnymeXTile.toggle(
+                    icon: _iconForHomeElement(entry.id),
+                    title: registry.titleFor(homeScope, entry.id),
+                    value: entry.enabled,
+                    onChanged: (_) => registry.toggle(homeScope, entry.id),
+                  ),
+              ],
+            );
+          }),
+        AnymeXSectionBuilder(
+          title: context.l10n.browseAndHomeCarousels,
+          children: [
+            if (serviceType == ServicesType.anilist)
+              _buildScopedHomeListsTile(
+                title: context.l10n.anilistCustomLists,
+                keyPrefix: 'home-anilist-custom-lists',
+                resolveMap: _resolvedAnilistCustomListsMap,
+                saveMap: settings.saveAnilistHomeCustomLists,
+              ),
+            if (serviceType == ServicesType.mal)
+              _buildScopedHomeListsTile(
+                title: context.l10n.malTagLists,
+                keyPrefix: 'home-mal-tag-lists',
+                resolveMap: _resolvedMalTagListsMap,
+                saveMap: settings.saveMalHomeTagLists,
+              ),
+            for (final scope in scopes) _buildSectionScopeExpansionTile(scope),
+          ],
+        ),
       ],
     );
   }
@@ -845,15 +917,22 @@ class _SettingsServicesState extends State<SettingsServices> {
       keyPrefix: scope.key,
       getItems: () => [
         for (final item in registry.entriesFor(scope))
-          (
-            id: item.id,
-            label: registry.titleFor(scope, item.id),
-            enabled: item.enabled,
-          ),
+          if (!_homeElementIds.contains(item.id))
+            (
+              id: item.id,
+              label: registry.titleFor(scope, item.id),
+              enabled: item.enabled,
+            ),
       ],
       onToggle: (id) => registry.toggle(scope, id),
       onReorder: (o, n) => registry.reorder(scope, o, n),
-      onSetAll: (v) => registry.setAll(scope, v),
+      onSetAll: (v) {
+        for (final item in registry.entriesFor(scope).toList()) {
+          if (!_homeElementIds.contains(item.id) && item.enabled != v) {
+            registry.toggle(scope, item.id);
+          }
+        }
+      },
       onReset: () => registry.reset(scope),
     );
   }

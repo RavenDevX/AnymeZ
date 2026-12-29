@@ -74,7 +74,7 @@ VoidCallback registerGlobalShortcutHandlers() {
       }
       final ctx = Get.context;
       if (ctx != null && Navigator.of(ctx).canPop()) {
-        Navigator.of(ctx).maybePop();
+        Navigator.of(ctx).pop();
       }
     },
 

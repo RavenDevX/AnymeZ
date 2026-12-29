@@ -83,7 +83,7 @@ class ExternalToolsService {
     final configured = DownloadKeys.clipsPath.get<String>('').trim();
     final dir = configured.isNotEmpty
         ? Directory(configured)
-        : Directory(p.join((await getAppDocumentsDirectory()).path, 'AnymeX', 'Clips'));
+        : Directory(p.join((await getAppDocumentsDirectory()).path, 'AnymeZ', 'Clips'));
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }
@@ -94,7 +94,7 @@ class ExternalToolsService {
     final configured = DownloadKeys.ytDlpDownloadsPath.get<String>('').trim();
     final dir = configured.isNotEmpty
         ? Directory(configured)
-        : Directory(p.join((await getAppDocumentsDirectory()).path, 'AnymeX', 'Downloads'));
+        : Directory(p.join((await getAppDocumentsDirectory()).path, 'AnymeZ', 'Downloads'));
     if (!await dir.exists()) {
       await dir.create(recursive: true);
     }

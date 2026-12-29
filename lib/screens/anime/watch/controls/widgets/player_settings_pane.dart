@@ -2,11 +2,13 @@ import 'package:anymex/controllers/settings/settings.dart';
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/episodes_pane.dart';
+import 'package:anymex/screens/anime/watch/controls/widgets/speed_popup.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/watch_settings_pane.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_controls.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_engine.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_shaders.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_subtitles.dart';
+import 'package:anymex/screens/settings/sub_settings/player/widgets/anymez_extras_section.dart';
 import 'package:anymex/widgets/non_widgets/reusable_checkmark.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_expansion_tile.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_tile.dart';
@@ -58,6 +60,9 @@ class _PlayerSettingsPaneState extends State<PlayerSettingsPane> {
       onItemSelected: (value) {
         settings.defaultOrientation = value;
         settings.defaultPortraitMode = value == 'portrait';
+        if (Get.isRegistered<PlayerController>()) {
+          Get.find<PlayerController>().applyDefaultOrientation();
+        }
         setState(() {});
       },
       leadingIcon: Icons.screen_rotation_rounded,
@@ -65,7 +70,7 @@ class _PlayerSettingsPaneState extends State<PlayerSettingsPane> {
   }
 
   void _showPlaybackSpeedDialog() {
-    final speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    final speeds = loadPlaybackSpeedPresets();
     showSelectionDialog<double>(
       title: context.l10n.playbackSpeed,
       items: speeds,
@@ -171,6 +176,18 @@ class _PlayerSettingsPaneState extends State<PlayerSettingsPane> {
                     initialExpanded: true,
                     useContentContainer: false,
                     content: _buildQuickDefaults(),
+                  ),
+                  const SizedBox(height: 12),
+                  const AnymeXExpansionTile(
+                    title: 'AnymeZ Extras',
+                    subtitle: 'Clip, downloader, provider & server buttons',
+                    icon: Icons.extension_rounded,
+                    initialExpanded: false,
+                    useContentContainer: false,
+                    content: Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: AnymeZExtrasSettingsSection(isEmbedded: true),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   AnymeXExpansionTile(

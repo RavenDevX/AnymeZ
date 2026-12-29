@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/database/isar_models/track.dart' as model;
@@ -173,9 +174,13 @@ class _YtDlpDownloadDialogState extends State<YtDlpDownloadDialog> {
   }
 
   Future<void> _pickFolder() async {
+    final initDir = (_baseDir.isNotEmpty && await Directory(_baseDir).exists())
+        ? _baseDir
+        : null;
     final picked = await FilePicker.platform.getDirectoryPath(
       dialogTitle: 'Choose Download Folder',
-      initialDirectory: _baseDir.isNotEmpty ? _baseDir : null,
+      initialDirectory: initDir,
+      lockParentWindow: true,
     );
     if (picked != null && picked.trim().isNotEmpty && mounted) {
       setState(() => _baseDir = picked.trim());

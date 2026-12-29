@@ -29,8 +29,10 @@ class NovelBottomControls extends StatelessWidget {
       final paneWidth = ReaderChaptersPanel.desktopPaneWidth(context);
       final leftInset =
           isDesktop && controller.showChapters.value ? paneWidth + 24.0 : 12.0;
-      final rightInset =
-          isDesktop && controller.showSettings.value ? paneWidth + 24.0 : 12.0;
+      final rightInset = isDesktop &&
+              (controller.showSettings.value || controller.showComments.value)
+          ? paneWidth + 24.0
+          : 12.0;
 
       return Stack(
         children: [
@@ -41,7 +43,9 @@ class NovelBottomControls extends StatelessWidget {
               left: isDesktop && controller.showChapters.value
                   ? paneWidth + 12.0
                   : 0.0,
-              right: isDesktop && controller.showSettings.value
+              right: isDesktop &&
+                      (controller.showSettings.value ||
+                          controller.showComments.value)
                   ? paneWidth + 12.0
                   : 0.0,
               bottom: 0,
@@ -82,9 +86,22 @@ class NovelBottomControls extends StatelessWidget {
             bottom: isVisible ? 16 : -280,
             child: SafeArea(
               top: false,
-              child: isDesktop
-                  ? Center(child: _buildDesktopPill(context))
-                  : _buildMobileCard(context),
+              child: Builder(
+                builder: (barContext) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    final box = barContext.findRenderObject() as RenderBox?;
+                    final h = box?.hasSize == true ? box!.size.height : 0.0;
+                    if (h > 0 &&
+                        (h - controller.bottomControlsHeight.value).abs() >
+                            1.0) {
+                      controller.bottomControlsHeight.value = h;
+                    }
+                  });
+                  return isDesktop
+                      ? Center(child: _buildDesktopPill(context))
+                      : _buildMobileCard(context);
+                },
+              ),
             ),
           ),
         ],

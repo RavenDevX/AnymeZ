@@ -44,7 +44,7 @@ class DownloadPaths {
       }
     }
     final docs = await getAppDocumentsDirectory();
-    return Directory(p.join(docs.path, 'AnymeX', 'Downloads'));
+    return Directory(p.join(docs.path, 'AnymeZ', 'Downloads'));
   }
 
   static Future<Directory> getStateDir({String? overridePath}) async {

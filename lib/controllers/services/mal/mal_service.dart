@@ -52,6 +52,15 @@ import 'package:anymex/controllers/services/jikan.dart';
 import 'package:anymex/controllers/services/mal/mal_api.dart';
 
 class MalService extends GetxController implements BaseService, OnlineService {
+  @override
+  ListCapabilities get listCapabilities => const ListCapabilities(
+        progress: true,
+        score: true,
+        dates: true,
+        tags: true,
+        repeat: true,
+        notes: true,
+      );
   http.Client get _client => NetworkManager.instance.compatibleClient;
   final api = MalApi();
   final communityService = Get.find<CommunityService>();

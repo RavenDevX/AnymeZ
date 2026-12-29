@@ -6,6 +6,7 @@ import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/services/player/mini_player_service.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/player_control_theme.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/bottom_sheet.dart';
+import 'package:anymex/screens/anime/watch/controls/widgets/player_control_buttons.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/decoder_quick_button.dart';
 import 'package:anymex/screens/anime/watch/controls/widgets/progress_slider.dart';
 import 'package:anymex/services/cast/widgets/cast_device_dialog.dart';
@@ -458,6 +459,11 @@ class Ios26PlayerControlTheme extends PlayerControlTheme {
                                         },
                                       ),
                                     ],
+                                    ...() {
+                                      playerControlsConfigRevision.value;
+                                      return buildEnabledAnymeZPlayerButtons(
+                                          context, controller);
+                                    }(),
                                   ],
                                 ),
                                 _Ios26GlassCapsule(

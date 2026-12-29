@@ -1073,18 +1073,56 @@ class OfflineStorageController extends GetxController {
     });
   }
 
+  Future<void> removeWatchedEpisode(
+    String animeId,
+    Episode episode,
+  ) async {
+    if (_isIncognito) return;
+    await _synchronizedWrite(animeId, () async {
+      final existingAnime = getAnimeById(animeId);
+      if (existingAnime == null) return;
+
+      await isar.writeTxn(() async {
+        final watched = List<Episode>.from(existingAnime.watchedEpisodes ?? []);
+        watched.removeWhere((e) => e.isSameEpisode(episode));
+        existingAnime.watchedEpisodes = watched;
+
+        if (existingAnime.currentEpisode != null &&
+            existingAnime.currentEpisode!.isSameEpisode(episode)) {
+          existingAnime.currentEpisode =
+              watched.isNotEmpty ? watched.last : null;
+        }
+
+        await isar.offlineMedias.put(existingAnime);
+      });
+      update();
+    });
+  }
+
   Episode? getWatchedEpisode(String anilistId, String episodeNumber,
       {Episode? episode}) {
     final anime = getAnimeById(anilistId);
-    if (anime?.watchedEpisodes == null) return null;
+    if (anime == null) return null;
 
-    if (episode != null) {
-      return anime!.watchedEpisodes!
-          .firstWhereOrNull((e) => e.isSameEpisode(episode));
+    if (anime.watchedEpisodes != null) {
+      if (episode != null) {
+        final bySame = anime.watchedEpisodes!
+            .firstWhereOrNull((e) => e.isSameEpisode(episode));
+        if (bySame != null) return bySame;
+      }
+      final byNum = anime.watchedEpisodes!
+          .firstWhereOrNull((e) => e.number == episodeNumber);
+      if (byNum != null) return byNum;
     }
 
-    return anime!.watchedEpisodes!
-        .firstWhereOrNull((e) => e.number == episodeNumber);
+    final current = anime.currentEpisode;
+    if (current != null &&
+        ((episode != null && current.isSameEpisode(episode)) ||
+            current.number == episodeNumber)) {
+      return current;
+    }
+
+    return null;
   }
 
   Future<void> addOrUpdateReadChapter(
@@ -1162,6 +1200,40 @@ class OfflineStorageController extends GetxController {
           chapter: chapter,
         );
       }
+    });
+  }
+
+  Future<void> removeReadChapter(
+    String mangaId,
+    Chapter chapter,
+  ) async {
+    if (_isIncognito) return;
+    await _synchronizedWrite(mangaId, () async {
+      OfflineMedia? existingManga = getMangaById(mangaId);
+      existingManga ??= getNovelById(mangaId);
+      if (existingManga == null) return;
+
+      await isar.writeTxn(() async {
+        final read = List<Chapter>.from(existingManga!.readChapters ?? []);
+        read.removeWhere((c) =>
+            (chapter.link != null &&
+                chapter.link!.isNotEmpty &&
+                c.link == chapter.link) ||
+            (chapter.number != null && c.number == chapter.number));
+        existingManga.readChapters = read;
+
+        final current = existingManga.currentChapter;
+        if (current != null &&
+            ((chapter.link != null &&
+                    chapter.link!.isNotEmpty &&
+                    current.link == chapter.link) ||
+                (chapter.number != null && current.number == chapter.number))) {
+          existingManga.currentChapter = read.isNotEmpty ? read.last : null;
+        }
+
+        await isar.offlineMedias.put(existingManga);
+      });
+      update();
     });
   }
 

@@ -572,9 +572,9 @@ class _UpdateBottomSheetState extends State<UpdateBottomSheet>
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: AnymeXText(
-                          widget.currentVersion.startsWith('v')
-                              ? widget.currentVersion
-                              : "v${widget.currentVersion}",
+                          widget.currentVersion.split('+')[0].startsWith('v')
+                              ? widget.currentVersion.split('+')[0]
+                              : "v${widget.currentVersion.split('+')[0]}",
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -596,9 +596,9 @@ class _UpdateBottomSheetState extends State<UpdateBottomSheet>
                               color: colorScheme.primary.opaque(0.3)),
                         ),
                         child: AnymeXText(
-                          widget.newVersion.startsWith('v')
-                              ? widget.newVersion
-                              : "v${widget.newVersion}",
+                          widget.newVersion.split('+')[0].startsWith('v')
+                              ? widget.newVersion.split('+')[0]
+                              : "v${widget.newVersion.split('+')[0]}",
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,

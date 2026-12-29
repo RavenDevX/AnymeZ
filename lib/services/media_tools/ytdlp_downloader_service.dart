@@ -717,7 +717,7 @@ class YtDlpDownloaderService extends GetxController {
   Future<void> _cacheDefaultDocs() async {
     try {
       final docs = await getAppDocumentsDirectory();
-      _cachedDefaultDocsPath = p.join(docs.path, 'AnymeX', 'Downloads');
+      _cachedDefaultDocsPath = p.join(docs.path, 'AnymeZ', 'Downloads');
       downloadedScanRevision.value++;
     } catch (_) {}
   }

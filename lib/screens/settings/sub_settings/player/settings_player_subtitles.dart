@@ -357,38 +357,6 @@ class _SettingsPlayerSubtitlesState extends State<SettingsPlayerSubtitles> {
           AnymeXSectionBuilder(
             title: context.l10n.languageTranslation,
             children: [
-              AnymeXTile.toggle(
-                icon: Icons.subtitles_rounded,
-                title: 'Show Subtitles',
-                subtitle:
-                    'Remembers your on/off choice across videos until you change it.',
-                value: settings.showSubtitle,
-                onChanged: (val) {
-                  settings.showSubtitle = val;
-                  if (Get.isRegistered<PlayerController>()) {
-                    final controller = Get.find<PlayerController>();
-                    if (!controller.isClosed) {
-                      controller.reapplySubtitlePolicy(resetUserOverride: true);
-                    }
-                  }
-                },
-              ),
-              AnymeXTile.toggle(
-                icon: Icons.auto_awesome_rounded,
-                title: 'Auto Subtitles by Audio Language',
-                subtitle:
-                    'Turns subtitles off for English/Dub audio and on for Japanese or other languages.',
-                value: settings.autoSubtitleByAudio,
-                onChanged: (val) {
-                  settings.autoSubtitleByAudio = val;
-                  if (Get.isRegistered<PlayerController>()) {
-                    final controller = Get.find<PlayerController>();
-                    if (!controller.isClosed) {
-                      controller.setAutoSubtitleByAudio(val);
-                    }
-                  }
-                },
-              ),
               AnymeXTile(
                 icon: Icons.closed_caption_rounded,
                 title: context.l10n.preferredSubtitleLanguage,
@@ -507,12 +475,13 @@ class _SettingsPlayerSubtitlesState extends State<SettingsPlayerSubtitles> {
                 onTap: _showOutlineTypeDialog,
               ),
               AnymeXTile.slider(
-                value: settings.subtitleOutlineWidth.toDouble(),
-                min: 1.0,
+                value: settings.subtitleOutlineWidth.clamp(0.0, 8.0),
+                min: 0.0,
                 max: 8.0,
-                divisions: 14,
+                divisions: 16,
                 onChanged: (double value) {
-                  settings.subtitleOutlineWidth = value.toInt();
+                  settings.subtitleOutlineWidth =
+                      double.parse(value.toStringAsFixed(1));
                 },
                 title: context.l10n.subtitleOutlineWidth,
                 subtitle: context.l10n.adjustSubtitleOutlineThickness,

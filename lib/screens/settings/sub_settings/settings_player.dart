@@ -5,10 +5,12 @@ import 'package:anymex/database/data_keys/keys.dart';
 import 'package:anymex/screens/anime/watch/controller/player_controller.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/media_indicator_theme_registry.dart';
 import 'package:anymex/screens/anime/watch/controls/themes/setup/player_control_theme_registry.dart';
+import 'package:anymex/screens/anime/watch/controls/widgets/speed_popup.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_controls.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_engine.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_shaders.dart';
 import 'package:anymex/screens/settings/sub_settings/player/settings_player_subtitles.dart';
+import 'package:anymex/screens/settings/sub_settings/player/widgets/anymez_extras_section.dart';
 import 'package:anymex/utils/function.dart';
 import 'package:anymex/utils/subtitle_translator.dart';
 import 'package:anymex/widgets/anymex_widgets/anymex_section_builder.dart';
@@ -77,7 +79,7 @@ class _SettingsPlayerState extends State<SettingsPlayer> {
   }
 
   void _showPlaybackSpeedDialog() {
-    final speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    final speeds = loadPlaybackSpeedPresets();
     showSelectionDialog<double>(
       title: context.l10n.playbackSpeed,
       items: speeds,
@@ -248,6 +250,13 @@ class _SettingsPlayerState extends State<SettingsPlayer> {
                 AnymeXSectionBuilder(
                   title: context.l10n.customize,
                   children: [
+                    AnymeXTile(
+                      icon: Icons.extension_rounded,
+                      title: 'AnymeZ Extras',
+                      subtitle: 'Clip, downloader, provider & server buttons',
+                      onTap: () =>
+                          _openSubPage(const SettingsAnymeZExtrasPage()),
+                    ),
                     AnymeXTile(
                       icon: HugeIcons.strokeRoundedPlaySquare,
                       title: context.l10n.controlsGestures,

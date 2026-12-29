@@ -139,7 +139,7 @@ class MediaKitPlayer extends base.BasePlayer {
       }
       await mpv.setProperty("hwdec", config.hwdec);
       await mpv.setProperty("autosync", "30");
-      await mpv.setProperty("framedrop", "no");
+      await mpv.setProperty("framedrop", Platform.isWindows ? "vo" : "no");
       await mpv.setProperty("cache-on-disk", "no");
       await mpv.setProperty("network-timeout", "30");
       await mpv.setProperty("demuxer-readahead-secs", "20");

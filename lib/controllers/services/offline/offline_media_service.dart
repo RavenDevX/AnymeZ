@@ -338,7 +338,7 @@ class OfflineMediaService extends GetxController implements BaseService {
       if (entries.isEmpty) {
         final root = controller.defaultRootPath.value;
         final sub = LocalLibraryPaths.typeSubfolderName(type);
-        final activePath = root.isEmpty ? 'AnymeX/local/$sub' : p.join(root, sub);
+        final activePath = root.isEmpty ? 'AnymeZ/local/$sub' : p.join(root, sub);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

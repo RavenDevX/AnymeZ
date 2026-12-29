@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:anymex/controllers/service_handler/service_handler.dart';
 import 'package:anymex/database/comments/comments_db.dart';
 import 'package:anymex/database/comments/model/comment.dart';
+import 'package:anymex/database/comments/model/commentum_role.dart';
 import 'package:anymex/database/comments/model/user_points.dart';
 import 'package:anymex/models/Anilist/anilist_media_user.dart';
 import 'package:anymex/models/Media/media.dart';
@@ -19,7 +20,18 @@ class CommentSectionController extends GetxController
   final Media media;
   int initialProgress;
 
-  CommentSectionController({required this.media, this.initialProgress = 0});
+  CommentSectionController({
+    required this.media,
+    this.initialProgress = 0,
+    double? initialTagFilter,
+  }) {
+    if (initialProgress > 0) {
+      selectedEpisode.value = initialProgress;
+    }
+    if (initialTagFilter != null && initialTagFilter > 0) {
+      activeTagFilter.value = initialTagFilter;
+    }
+  }
 
   final profile = serviceHandler.onlineService.profileData.value;
   final commentsDB = CommentsDatabase();
@@ -61,6 +73,25 @@ class CommentSectionController extends GetxController
 
   final RxSet<String> votingComments = <String>{}.obs;
   final RxString currentSort = 'newest'.obs;
+  final RxnDouble activeTagFilter = RxnDouble();
+
+  String? get _activeTagParam {
+    final val = activeTagFilter.value;
+    if (val == null || val <= 0) return null;
+    if (val % 1 == 0) return val.toInt().toString();
+    var str = val.toStringAsFixed(4);
+    while (str.contains('.') && (str.endsWith('0') || str.endsWith('.'))) {
+      str = str.substring(0, str.length - 1);
+    }
+    return str;
+  }
+
+  void setTagFilter(double? number) {
+    final normalized = (number != null && number > 0) ? number : null;
+    if (activeTagFilter.value == normalized) return;
+    activeTagFilter.value = normalized;
+    loadComments();
+  }
   final RxString replyingToCommentId = ''.obs;
   final Rxn<Comment> activeReplyComment = Rxn<Comment>();
   final Rxn<Comment> activeEditComment = Rxn<Comment>();
@@ -197,8 +228,15 @@ class CommentSectionController extends GetxController
   }
 
   void updateProgress(int progress) {
+    if (progress == initialProgress) return;
+    final previousAutoTag = getAutoProgressTag(media, initialProgress);
     initialProgress = progress;
-    setEpisode(progress);
+    final currentTag = tagController.value.text.trim();
+    // Keep a tag the user picked or typed; only refresh the auto chapter tag.
+    final shouldRefreshTag =
+        currentTag.isEmpty || currentTag.startsWith(previousAutoTag);
+    selectedEpisode.value = progress < 1 ? 1 : progress;
+    if (shouldRefreshTag) _syncTag();
   }
 
   final RxBool isModerator = false.obs;
@@ -278,22 +316,16 @@ class CommentSectionController extends GetxController
     }
 
     try {
-      isModerator.value = await commentumService.isModerator();
-      isAdmin.value = await commentumService.isAdmin();
-      isSuperAdmin.value = await commentumService.isSuperAdmin();
-
-      if (isSuperAdmin.value) {
-        final rawRole = commentumService.currentUserRole.value;
-        currentUserRole.value = rawRole == 'owner' ? 'owner' : 'super_admin';
-      } else if (isAdmin.value) {
-        currentUserRole.value = 'admin';
-      } else if (isModerator.value) {
-        currentUserRole.value = 'moderator';
-      } else {
-        currentUserRole.value = 'user';
-      }
+      final role = await commentumService.getUserRole();
+      currentUserRole.value = role;
+      isModerator.value = isModeratorRole(role);
+      isAdmin.value = isAdminRole(role);
+      isSuperAdmin.value = isSuperAdminRole(role);
     } catch (_) {
       currentUserRole.value = 'user';
+      isModerator.value = false;
+      isAdmin.value = false;
+      isSuperAdmin.value = false;
     }
   }
 
@@ -310,6 +342,7 @@ class CommentSectionController extends GetxController
         sort: currentSort.value,
         page: 1,
         limit: 50,
+        tag: _activeTagParam,
       );
 
       final existingIds = <String>{};
@@ -364,6 +397,7 @@ class CommentSectionController extends GetxController
         page: nextPage,
         limit: 50,
         sort: currentSort.value,
+        tag: _activeTagParam,
       );
 
       currentPage.value = pageResult.page;
@@ -415,6 +449,7 @@ class CommentSectionController extends GetxController
         sort: currentSort.value,
         page: 1,
         limit: 50,
+        tag: _activeTagParam,
       );
 
       _rawCommentsPool.addAll(pageResult.comments);
@@ -451,6 +486,7 @@ class CommentSectionController extends GetxController
         sort: currentSort.value,
         page: 1,
         limit: (currentPage.value * 50).clamp(50, 200),
+        tag: _activeTagParam,
       );
 
       _rawCommentsPool.clear();
@@ -946,11 +982,11 @@ class CommentSectionController extends GetxController
     if (comment.userId == profile.id?.toString()) {
       return true;
     }
-    return isModerator.value || isAdmin.value;
+    return canModerate();
   }
 
   bool canModerate() {
-    return isModerator.value || isAdmin.value || isSuperAdmin.value;
+    return isModerator.value;
   }
 
   bool canManageUsers() {

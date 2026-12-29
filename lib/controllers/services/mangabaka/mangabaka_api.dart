@@ -98,6 +98,14 @@ class MangaBakaApi {
             body: body != null ? jsonEncode(body) : null,
           );
           break;
+        case 'PUT':
+          headers['Content-Type'] = 'application/json';
+          response = await _client.put(
+            uri,
+            headers: headers,
+            body: body != null ? jsonEncode(body) : null,
+          );
+          break;
         case 'DELETE':
           response = await _client.delete(uri, headers: headers);
           break;
@@ -298,7 +306,7 @@ class MangaBakaApi {
     do {
       final json = await _request(
         'GET',
-        nextUrl ?? '/v1/my/library',
+        nextUrl ?? '/v2/my/library',
         queryParameters: nextUrl == null
             ? {
                 'limit': limit,
@@ -373,6 +381,124 @@ class MangaBakaApi {
     final res = await _request(
       'DELETE',
       '/v1/my/library/$seriesId',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<Map<String, dynamic>?> fetchMyProfileV2() async {
+    final json = await _request('GET', '/v2/my/profile', requiresAuth: true);
+    return json?['data'] as Map<String, dynamic>?;
+  }
+
+  Future<Map<String, dynamic>?> updateMyProfileV2(
+    Map<String, dynamic> body,
+  ) async {
+    final json = await _request(
+      'PATCH',
+      '/v2/my/profile',
+      body: body,
+      requiresAuth: true,
+    );
+    return json?['data'] as Map<String, dynamic>?;
+  }
+
+  Future<bool> deleteMyBannerV2() async {
+    final res = await _request(
+      'DELETE',
+      '/v2/my/profile/banner',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<Map<String, dynamic>?> fetchPublicProfileV2(String username) async {
+    final json = await _request(
+      'GET',
+      '/v2/users/$username/profile',
+      useCache: true,
+    );
+    return json?['data'] as Map<String, dynamic>?;
+  }
+
+  Future<List<Map<String, dynamic>>> fetchMyActivityV2() async {
+    final json = await _request('GET', '/v2/my/activity', requiresAuth: true);
+    final data = json?['data'] as List<dynamic>?;
+    if (data == null) return const [];
+    return data.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchUserActivityV2(
+    String username,
+  ) async {
+    final json = await _request(
+      'GET',
+      '/v2/users/$username/activity',
+      useCache: true,
+    );
+    final data = json?['data'] as List<dynamic>?;
+    if (data == null) return const [];
+    return data.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchMyTopGenres() async {
+    final json = await _request(
+      'GET',
+      '/v1/my/series/discover/top-genres',
+      requiresAuth: true,
+    );
+    final data = json?['data'] as List<dynamic>?;
+    if (data == null) return const [];
+    return data.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchBadgesV2() async {
+    final json = await _request('GET', '/v2/badges', useCache: true);
+    final data = json?['data'] as List<dynamic>?;
+    if (data == null) return const [];
+    return data.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchMyStacksV2() async {
+    final json = await _request('GET', '/v2/my/stacks', requiresAuth: true);
+    final data = json?['data'] as List<dynamic>?;
+    if (data == null) return const [];
+    return data.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<List<Map<String, dynamic>>> fetchUserStacksV2(String username) async {
+    final json = await _request(
+      'GET',
+      '/v2/users/$username/stacks',
+      useCache: true,
+    );
+    final data = json?['data'] as List<dynamic>?;
+    if (data == null) return const [];
+    return data.whereType<Map<String, dynamic>>().toList();
+  }
+
+  Future<bool> setStackFollowedV2(String stackId, {required bool follow}) async {
+    final res = await _request(
+      follow ? 'PUT' : 'DELETE',
+      '/v2/my/stacks/followed/$stackId',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<bool> setStackSavedV2(String stackId, {required bool save}) async {
+    final res = await _request(
+      save ? 'PUT' : 'DELETE',
+      '/v2/my/stacks/saved/$stackId',
+      requiresAuth: true,
+    );
+    return res != null;
+  }
+
+  Future<bool> setStackVoteV2(String stackId, {required bool vote}) async {
+    final res = await _request(
+      vote ? 'PUT' : 'DELETE',
+      '/v2/my/stacks/votes/$stackId',
       requiresAuth: true,
     );
     return res != null;

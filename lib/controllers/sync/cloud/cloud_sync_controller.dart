@@ -9,7 +9,6 @@ import 'package:anymex/database/isar_models/offline_media.dart';
 import 'package:anymex/database/isar_models/key_value.dart';
 import 'package:anymex/database/isar_models/daily_activity.dart';
 import 'package:anymex/database/isar_models/media_stats.dart';
-import 'package:anymex/database/kv_helper.dart';
 import 'package:anymex/main.dart';
 import 'package:anymex/screens/library/controller/library_controller.dart';
 import 'package:anymex/utils/logger.dart';
@@ -697,8 +696,8 @@ class CloudSyncController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> _mergeRemoteIntoLocal(Map<String, dynamic> remoteData) async {
+    final clearedHistory = _loadClearedHistoryMap();
     await isar.writeTxn(() async {
-      // 1. Merge Anime
       if (remoteData['anime'] is List && syncLibrary.value) {
         await _mergeMediaList(
           (remoteData['anime'] as List)
@@ -706,10 +705,10 @@ class CloudSyncController extends GetxController with WidgetsBindingObserver {
                   (Map<String, dynamic>.from(e as Map))..['mediaTypeIndex'] = 1))
               .toList(),
           1,
+          clearedHistory,
         );
       }
 
-      // 2. Merge Manga
       if (remoteData['manga'] is List && syncLibrary.value) {
         await _mergeMediaList(
           (remoteData['manga'] as List)
@@ -717,10 +716,10 @@ class CloudSyncController extends GetxController with WidgetsBindingObserver {
                   (Map<String, dynamic>.from(e as Map))..['mediaTypeIndex'] = 0))
               .toList(),
           0,
+          clearedHistory,
         );
       }
 
-      // 3. Merge Novel
       if (remoteData['novel'] is List && syncLibrary.value) {
         await _mergeMediaList(
           (remoteData['novel'] as List)
@@ -728,6 +727,7 @@ class CloudSyncController extends GetxController with WidgetsBindingObserver {
                   (Map<String, dynamic>.from(e as Map))..['mediaTypeIndex'] = 2))
               .toList(),
           2,
+          clearedHistory,
         );
       }
 
@@ -930,14 +930,16 @@ class CloudSyncController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> _mergeMediaList(
-      List<OfflineMedia> remoteList, int mediaTypeIndex) async {
+    List<OfflineMedia> remoteList,
+    int mediaTypeIndex,
+    Map<String, int> clearedHistory,
+  ) async {
     final localList = await isar.offlineMedias
         .filter()
         .mediaTypeIndexEqualTo(mediaTypeIndex)
         .findAll();
 
     final localMap = {for (final m in localList) m.mediaId: m};
-    final clearedHistory = _loadClearedHistoryMap();
 
     for (final remoteMedia in remoteList) {
       final key = remoteMedia.mediaId;

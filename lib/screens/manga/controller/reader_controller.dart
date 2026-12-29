@@ -174,6 +174,8 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
   final defaultSpeed = 300.obs;
   RxInt preloadPages = 5.obs;
   RxBool showPageIndicator = false.obs;
+  RxBool showCommentsButton = true.obs;
+  final RxDouble bottomControlsHeight = 0.0.obs;
   final Rx<MangaPageViewMode> readingLayout = MangaPageViewMode.continuous.obs;
   final Rx<MangaPageViewDirection> readingDirection =
       MangaPageViewDirection.down.obs;
@@ -192,6 +194,7 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
   final RxBool showControls = true.obs;
   final RxBool showChapters = false.obs;
   final RxBool showSettings = false.obs;
+  final RxBool showComments = false.obs;
   final RxBool preferChaptersSheet = false.obs;
   final RxBool preferSettingsSheet = false.obs;
   final Rx<LoadingState> loadingState = LoadingState.loading.obs;
@@ -677,7 +680,7 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
 
     pageController?.dispose();
     _autoScrollResumeTimer?.cancel();
-    _stopAutoScroll();
+    _stopAutoScroll(fromClose: true);
     _stopStatsTimer();
     _positionDebounceTimer?.cancel();
     _mouseResetTimer?.cancel();
@@ -1016,7 +1019,15 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
   }
 
   void toggleSettings() {
-    showSettings.value = !showSettings.value;
+    final next = !showSettings.value;
+    showSettings.value = next;
+    if (next) showComments.value = false;
+  }
+
+  void toggleComments() {
+    final next = !showComments.value;
+    showComments.value = next;
+    if (next) showSettings.value = false;
   }
 
   void startAutoScrollMode() {
@@ -1090,11 +1101,14 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void _stopAutoScroll() {
+  void _stopAutoScroll({bool fromClose = false}) {
     if (_autoScrollTimer != null) {
       _autoScrollTimer!.cancel();
       _autoScrollTimer = null;
-      if (readingLayout.value == MangaPageViewMode.continuous) {
+      if (!fromClose &&
+          !isClosed &&
+          readingLayout.value == MangaPageViewMode.continuous &&
+          itemScrollController?.isAttached == true) {
         try {
           scrollOffsetController?.animateScroll(
             offset: 0,
@@ -1228,7 +1242,9 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
     overscrollToChapter.value = ReaderKeys.overscrollToChapter.get<bool>(true);
     preloadPages.value = ReaderKeys.preloadPages.get<int>(3);
     showPageIndicator.value = ReaderKeys.showPageIndicator.get<bool>(false);
-    autoScrollEnabled.value = ReaderKeys.autoScrollEnabled.get<bool>(false);
+    showCommentsButton.value = ReaderKeys.showCommentsButton.get<bool>(true);
+    autoScrollEnabled.value = false;
+    showAutoScrollControls.value = false;
     autoScrollSpeed.value = ReaderKeys.autoScrollSpeed.get<double>(3.0);
     cropImages.value = ReaderKeys.cropImages.get<bool>(false);
     fitToScreen.value = ReaderKeys.fitToScreen.get<bool>(false);
@@ -1312,7 +1328,8 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
     ReaderKeys.overscrollToChapter.set(overscrollToChapter.value);
     ReaderKeys.preloadPages.set(preloadPages.value);
     ReaderKeys.showPageIndicator.set(showPageIndicator.value);
-    ReaderKeys.autoScrollEnabled.set(autoScrollEnabled.value);
+    ReaderKeys.showCommentsButton.set(showCommentsButton.value);
+    ReaderKeys.autoScrollEnabled.set(false);
     ReaderKeys.autoScrollSpeed.set(autoScrollSpeed.value);
     ReaderKeys.cropImages.set(cropImages.value);
     ReaderKeys.fitToScreen.set(fitToScreen.value);
@@ -1993,6 +2010,14 @@ class ReaderController extends GetxController with WidgetsBindingObserver {
 
   void togglePageIndicator() {
     showPageIndicator.value = !showPageIndicator.value;
+    savePreferences();
+  }
+
+  void toggleCommentsButton() {
+    showCommentsButton.value = !showCommentsButton.value;
+    if (!showCommentsButton.value) {
+      showComments.value = false;
+    }
     savePreferences();
   }
 
